@@ -410,6 +410,13 @@ label.lb small{font-weight:500;color:var(--muted)}
 .statstbl a:hover{text-decoration:underline}
 .statstbl tr:hover td{background:var(--surface)}
 @media(max-width:600px){.statstbl{font-size:12px}.statstbl th,.statstbl td{padding:6px 5px}}
+.sigbanner{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px;margin:24px -16px 0;border-top:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:15px;color:var(--muted);cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+.sigbanner.visible{opacity:1;transform:translateY(0)}
+.sigbanner:hover,.sigbanner:active{color:var(--area)}
+.sigbanner .sigflecha{display:inline-block;animation:rebote 1.2s ease infinite}
+.sigbanner .signombre{color:var(--fg);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.sigprogreso{position:fixed;bottom:0;left:0;height:3px;background:var(--area);z-index:50;transition:width .1s linear;border-radius:0 3px 3px 0}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--fg);background:var(--bg);cursor:pointer}
 .tchip:hover{border-color:var(--c,var(--area))}
 .tchip.on{background:var(--c,var(--area));border-color:var(--c,var(--area));color:#fff}
@@ -1952,7 +1959,7 @@ function render() {
   if (yo()) { ls.set("cifrados-ya-entro", true); if (r0.v === "entrar") history.replaceState(null, "", "#libreria"); }
   if (D.nube && (st.ponerClave || D.estado.ponerClave)) { app.innerHTML = vNuevaClave(); enlazarNuevaClave(); return; }
   const r = ruta();
-  if (r.v !== "cancion") { detenerAutoscroll(); pararView(); }
+  if (r.v !== "cancion") { detenerAutoscroll(); limpiarDeteccionFondo(); pararView(); }
   let out;
   try {
     out = r.v === "cancion" ? vCancion(r.p) : r.v === "sets" ? vSets() : r.v === "set" ? vSet(r.p[0]) : r.v === "nueva" ? vEditor(null) : r.v === "editar" ? vEditor(r.p[0]) :
@@ -2295,7 +2302,8 @@ function vCancion(p) {
       ${esMusico() ? `<label class="btn sm ghost" style="margin-top:10px;cursor:pointer">＋ Subir pista<input type="file" id="subpista" accept="audio/*" hidden></label>` : ""}
     </section>
     ${c.notas || c.liga ? `<section class="caja"><h3>Notas</h3>${c.notas ? `<p class="notas">${esc(c.notas)}</p>` : ""}${c.liga ? `<p style="margin-top:8px"><a href="${esc(c.liga)}" target="_blank" rel="noopener">Escuchar referencia ↗</a></p>` : ""}</section>` : ""}
-  </div>`;
+  </div>
+  ${ctxSet && ctxSet.i < (D.uno("cif_sets", ctxSet.s.id) || ctxSet.s).items.length - 1 ? (() => { const sig = cancionDeRuta((D.uno("cif_sets", ctxSet.s.id) || ctxSet.s).items[ctxSet.i + 1].cancion_id); return `<div class="sigbanner noesc" id="sigbanner" data-sig="${ctxSet.i + 1}"><span>Siguiente</span><span class="signombre">${sig ? esc(sig.titulo) : ""}</span><span class="sigflecha">↓</span></div>`; })() : ""}`;
   return {
     band: bandHTML({ tag: ctxSet ? "En vivo" : "Canción", titulo: esc(c.titulo), sub, extra: setbar }),
     main,
@@ -2377,6 +2385,7 @@ function vCancion(p) {
         const sg = $("#seguir"); if (sg) sg.onclick = () => { st.seguir = !st.seguir; ls.set("cifrados-seguir", st.seguir); if (st.seguir) st.dirigir = false; render(); };
         conectarVivo(ctxSet.s.id);
         deslizar($("#cuerpo"), d => irItem(ctxSet.i + d));
+        iniciarDeteccionFondo();
       } else salirVivo();
     },
   };
@@ -2418,6 +2427,37 @@ function deslizar(el, fn) {
   el.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.6) fn(dx < 0 ? 1 : -1); x0 = null; }, { passive: true });
 }
 
+// Avance automático al fondo de la canción en un set
+let _fondoTimer = 0, _fondoBar = null, _fondoClean = null;
+function iniciarDeteccionFondo() {
+  limpiarDeteccionFondo();
+  const banner = $("#sigbanner"); if (!banner) return;
+  const ESPERA = 1800;
+  let barra = document.createElement("div"); barra.className = "sigprogreso"; barra.style.width = "0"; document.body.appendChild(barra); _fondoBar = barra;
+  let inicio = 0, activo = false;
+  const enFondo = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 8;
+  const tick = () => {
+    if (!activo || !ctxSet) return;
+    const prog = Math.min(1, (Date.now() - inicio) / ESPERA);
+    barra.style.width = (prog * 100) + "%";
+    if (prog >= 1) { activo = false; clearInterval(_fondoTimer); barra.style.width = "0"; irItem(ctxSet.i + 1); }
+  };
+  const revisar = () => {
+    if (!ctxSet || !$("#sigbanner")) { limpiarDeteccionFondo(); return; }
+    if (enFondo()) {
+      banner.classList.add("visible");
+      if (!activo) { activo = true; inicio = Date.now(); _fondoTimer = setInterval(tick, 50); }
+    } else {
+      banner.classList.remove("visible");
+      if (activo) { activo = false; clearInterval(_fondoTimer); barra.style.width = "0"; }
+    }
+  };
+  banner.onclick = () => { if (ctxSet) irItem(ctxSet.i + 1); };
+  window.addEventListener("scroll", revisar, { passive: true });
+  _fondoClean = () => { window.removeEventListener("scroll", revisar); clearInterval(_fondoTimer); if (barra.parentNode) barra.remove(); };
+}
+function limpiarDeteccionFondo() { if (_fondoClean) { _fondoClean(); _fondoClean = null; } _fondoBar = null; }
+
 // Desplazamiento automático
 const autoscroll = { on: false, vel: ls.get("cifrados-vel", 28), raf: 0, t: 0, acc: 0 };
 function alternarAutoscroll() {
@@ -2437,7 +2477,11 @@ function pasoScroll(t) {
   const dt = (t - autoscroll.t) / 1000; autoscroll.t = t;
   autoscroll.acc += autoscroll.vel * dt;
   if (autoscroll.acc >= 1) { const n = Math.floor(autoscroll.acc); window.scrollBy(0, n); autoscroll.acc -= n; }
-  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) { autoscroll.on = false; const b = $("#tauto"); if (b) { b.innerHTML = "▼ Auto"; b.classList.remove("on"); } return; }
+  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) {
+    autoscroll.on = false; const b = $("#tauto"); if (b) { b.innerHTML = "▼ Auto"; b.classList.remove("on"); }
+    if (ctxSet) { const s = D.uno("cif_sets", ctxSet.s.id) || ctxSet.s; if (ctxSet.i < s.items.length - 1) { setTimeout(() => irItem(ctxSet.i + 1), 600); } }
+    return;
+  }
   autoscroll.raf = requestAnimationFrame(pasoScroll);
 }
 function detenerAutoscroll() { if (autoscroll.on) { autoscroll.on = false; cancelAnimationFrame(autoscroll.raf); } }
