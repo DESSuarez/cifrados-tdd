@@ -87,7 +87,7 @@
     { momento: "MARIANO", cancion: "d21", tonoSet: "Db" },
   ];
   const dSong = id => DEMO_SONGS.find(c => c.id === id);
-  const demo = { vista: "lib", cancionId: null, oscuro: true, tab: "tdd", tonos: 0, notacion: "americano", setIdx: 0, setCancion: null, pdfColor: "#7E5BD0" };
+  const demo = { vista: "lib", cancionId: null, oscuro: ss.get("ini-oscuro", true), tab: "tdd", tonos: 0, notacion: "americano", setIdx: 0, setCancion: null, pdfColor: "#7E5BD0" };
 
   // ========== Demos interactivos: renderizado ==========
   function demoPhoneHTML() {
@@ -185,29 +185,29 @@
   function mockPdfHTML() {
     const C = [
       ["#7E5BD0", "Lavanda"], ["#FF3D1A", "Flame"], ["#457A7F", "Deep sea"], ["#F2B33D", "Sol"], ["#D9558E", "Rosa"],
-      ["#2B7B8A", "Teal"], ["#8B4513", "Madera"], ["#4A90D9", "Cielo"], ["#E85D75", "Coral"], ["#2ECC71", "Menta"],
-      ["#9B59B6", "Uva"], ["#E67E22", "Naranja"], ["#1ABC9C", "Turquesa"], ["#C0392B", "Vino"], ["#34495E", "Noche"],
-      ["#F39C12", "Oro"], ["#16A085", "Jade"], ["#8E44AD", "Morado"], ["#D35400", "Ladrillo"], ["#2980B9", "Azul"],
+      ["#4A90D9", "Cielo"], ["#2ECC71", "Menta"], ["#E67E22", "Naranja"], ["#C0392B", "Vino"], ["#34495E", "Noche"],
     ];
     return `<div class="i-pdf-demo" id="demoPdf" style="--pdf-c:${demo.pdfColor}">
       <div class="i-pdf-colors">${C.map(([c, n]) => `<button class="i-pdf-dot${c === demo.pdfColor ? " on" : ""}" style="background:${c}" data-pdf-color="${c}" title="${n}"></button>`).join("")}</div>
-      <div class="i-mock i-m-pdf i-m-pdf-lg"><div class="i-m-cover">
-        <div class="i-m-logo">K</div><b>KAYRÓS</b><small>Set dominical · 24 nov 2026</small>
-      </div><div class="i-m-page">
+      <div class="i-mock i-m-pdf i-m-pdf-xl"><div class="i-m-cover i-m-cover-xl">
+        <div class="i-m-logo">K</div><b>KAYRÓS</b><small>Set dominical · 24 nov 2026</small><span class="i-m-cover-sub">8 canciones · 2 columnas</span>
+      </div><div class="i-m-page i-m-page-xl">
+        <h4 class="i-m-titulo">Nadie Igual (Misericordia)</h4>
+        <div class="i-m-meta">KAYRÓS · Original B · Mi tono G</div>
         <div class="i-m-sec">Verso</div>
-        <div class="i-m-line"><i>A</i><i>D</i></div>
-        <div class="i-m-letra">Tú eres el principio y el final</div>
-        <div class="i-m-line"><i>A</i><i>E</i></div>
-        <div class="i-m-letra">Mi primer amor</div>
+        <div class="i-m-line"><i>G</i><i>G/F#</i></div>
+        <div class="i-m-letra">Misericordia, misericordia</div>
+        <div class="i-m-line"><i>G/A</i><i>G/D</i></div>
+        <div class="i-m-letra">¿Dónde te encuentran los que preguntan por ti?</div>
         <div class="i-m-sec rosa">Coro</div>
-        <div class="i-m-line"><i>F#m</i><i>E</i></div>
-        <div class="i-m-letra">Aquí estoy</div>
-        <div class="i-m-line"><i>D</i><i>A</i></div>
-        <div class="i-m-letra">Para adorarte</div>
-        <div class="i-m-line"><i>F#m</i><i>E</i></div>
-        <div class="i-m-letra">Aquí estoy</div>
-        <div class="i-m-line"><i>D</i><i>A</i></div>
-        <div class="i-m-letra">Para rendirme</div>
+        <div class="i-m-line"><i>G</i><i>D</i></div>
+        <div class="i-m-letra">Y álzate Dios, sobre los cielos</div>
+        <div class="i-m-line"><i>Em</i><i>C</i></div>
+        <div class="i-m-letra">Y en toda la tierra, tu gloria descienda</div>
+        <div class="i-m-line"><i>G</i><i>D</i></div>
+        <div class="i-m-letra">Álzate Dios, ven a tu pueblo</div>
+        <div class="i-m-line"><i>Em</i><i>C</i></div>
+        <div class="i-m-letra">Que todos vean que no hay nadie igual</div>
       </div></div></div>`;
   }
   const mockSenas = appFrame(`<div class="i-af-band"><b>Manual de señas</b></div>
@@ -253,7 +253,7 @@
           <div class="i-ctas"><a href="#suscribir/gratis" class="i-btn lg">Empieza gratis</a><a href="#planes" class="i-btn ghost claro">Ver planes</a></div>
           <p class="i-mini">Sin tarjeta · Celular, tablet y computadora</p>
         </div>
-        ${mockPhoneHTML()}
+        <div class="i-hero-phone">${mockPhoneHTML()}</div>
       </div></section>
 
       <div class="i-chips" aria-hidden="true"><div class="i-chips-row">
@@ -396,12 +396,12 @@
         const range = () => Math.max(0, setBody.scrollHeight - setBody.clientHeight);
         ScrollTrigger.create({
           trigger: secSets,
-          start: "top 30%",
-          end: () => "+=" + Math.max(500, DEMO_SET.length * 60),
+          start: "top 15%",
+          end: () => "+=" + Math.max(600, DEMO_SET.length * 80),
           pin: true,
           pinSpacing: true,
           anticipatePin: 1,
-          scrub: 1.2,
+          scrub: 0.8,
           invalidateOnRefresh: true,
           onUpdate: self => {
             if (demo.setCancion !== null) return;
@@ -415,7 +415,7 @@
         });
       }
       // Colores del PDF cambian con el scroll
-      const PDF_C = ["#7E5BD0", "#FF3D1A", "#457A7F", "#F2B33D", "#D9558E", "#2B7B8A", "#8B4513", "#4A90D9", "#E85D75", "#2ECC71", "#9B59B6", "#E67E22", "#1ABC9C", "#C0392B", "#34495E", "#F39C12", "#16A085", "#8E44AD", "#D35400", "#2980B9"];
+      const PDF_C = ["#7E5BD0", "#FF3D1A", "#457A7F", "#F2B33D", "#D9558E", "#4A90D9", "#2ECC71", "#E67E22", "#C0392B", "#34495E"];
       const secPdf = $("#secPdf");
       const demoPdf = $("#demoPdf");
       if (secPdf && demoPdf) {
@@ -469,7 +469,7 @@
       if (tabBtn) { demo.tab = tabBtn.dataset.demoTab; updatePhone(); return; }
       // Toggle día/noche (sitio completo + mockups)
       if (e.target.closest("#demoTheme")) {
-        demo.oscuro = !demo.oscuro;
+        demo.oscuro = !demo.oscuro; ss.set("ini-oscuro", demo.oscuro);
         root.classList.toggle("site-light", !demo.oscuro);
         $$(".i-phone-screen, .i-af-screen").forEach(s => s.classList.toggle("demo-light", !demo.oscuro));
         const btn = $("#demoTheme");
