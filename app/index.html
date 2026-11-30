@@ -2430,9 +2430,17 @@ function conectarVivo(setId) {
 }
 function salirVivo() { if (vivo) { vivo.salir(); vivo = null; } st.dirigir = false; }
 function deslizar(el, fn) {
-  if (!el) return; let x0 = null, y0 = 0;
-  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  el.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.6) fn(dx < 0 ? 1 : -1); x0 = null; }, { passive: true });
+  if (!el) return;
+  let x0 = null, y0 = 0, dragging = false;
+  const inicio = (cx, cy) => { x0 = cx; y0 = cy; dragging = false; };
+  const mover = (cx) => { if (x0 !== null && !dragging && Math.abs(cx - x0) > 20) { dragging = true; el.style.userSelect = "none"; } };
+  const fin = (cx, cy) => { if (x0 === null) return; el.style.userSelect = ""; const dx = cx - x0, dy = cy - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { window.getSelection()?.removeAllRanges(); fn(dx < 0 ? 1 : -1); } x0 = null; dragging = false; };
+  el.addEventListener("touchstart", e => inicio(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  el.addEventListener("touchmove", e => mover(e.touches[0].clientX), { passive: true });
+  el.addEventListener("touchend", e => fin(e.changedTouches[0].clientX, e.changedTouches[0].clientY), { passive: true });
+  el.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") inicio(e.clientX, e.clientY); });
+  el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") mover(e.clientX); });
+  el.addEventListener("pointerup", e => { if (e.pointerType === "mouse") fin(e.clientX, e.clientY); });
 }
 
 // Avance automático al fondo de la canción en un set
