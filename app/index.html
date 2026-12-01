@@ -2128,6 +2128,7 @@ function vLibreria() {
   if (st.fMio) lista = lista.filter(c => conMio.has(c.id));
   if (st.fPista) lista = lista.filter(c => conPista.has(c.id));
   if (st.fPriv) lista = lista.filter(esPrivada);
+  _navLista = lista.map(c => c.id);
   const hayFiltro = st.fArtista || st.fTono || st.fTags.length || st.fMio || st.fPista || st.fPriv;
   const fila = c => {
     const mt = miTono(c.id), ne = totalEstrellas(c.id), nv = esSuper() ? viewsDe(c.id).reduce((s, v) => s + (v.aperturas || 0), 0) : 0;
@@ -2193,7 +2194,7 @@ function vLibreria() {
 const claveVista = c => (ctxSet ? `set:${ctxSet.s.id}:${ctxSet.i}` : c.id);
 /** El tono original solo lo cambia quien subió la canción (o el desarrollador). */
 const puedeTonoOriginal = c => !c || !c.id || esSuper() || !!(yo() && c.creada_por === yo().id);
-let ctxSet = null, vivo = null;
+let ctxSet = null, vivo = null, _navLista = [];
 /** «404» de canciones: explica qué pudo pasar, sugiere parecidas por el nombre de la dirección y lleva a la librería o al banco. */
 function vCancionNoEsta(x, borrada) {
   const palabras = String(x || "").replace(/-[0-9a-f]{4}$/, "").split("-").filter(w => w.length > 2 && !/^[0-9a-f]{8,}$/.test(w));
@@ -2394,7 +2395,18 @@ function vCancion(p) {
         conectarVivo(ctxSet.s.id);
         deslizar($("#cuerpo"), d => irItem(ctxSet.i + d));
         iniciarDeteccionFondo();
-      } else salirVivo();
+      } else {
+        salirVivo();
+        if (_navLista.length > 1) {
+          const cid = c.id;
+          deslizar($("#cuerpo"), d => {
+            const idx = _navLista.indexOf(cid);
+            if (idx < 0) return;
+            const ni = idx + d;
+            if (ni >= 0 && ni < _navLista.length) location.hash = urlCan(_navLista[ni]);
+          });
+        }
+      }
     },
   };
 }
