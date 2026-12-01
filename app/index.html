@@ -416,6 +416,15 @@ label.lb small{font-weight:500;color:var(--muted)}
 .sigbanner .sigflecha{display:inline-block;animation:rebote 1.2s ease infinite}
 .sigbanner .signombre{color:var(--fg);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes sal-izq{to{transform:translateX(-25%);opacity:0}}
+@keyframes sal-der{to{transform:translateX(25%);opacity:0}}
+@keyframes ent-izq{from{transform:translateX(-25%);opacity:0}}
+@keyframes ent-der{from{transform:translateX(25%);opacity:0}}
+main.sal-izq{animation:sal-izq .16s ease-in forwards}
+main.sal-der{animation:sal-der .16s ease-in forwards}
+main.ent-izq{animation:ent-izq .18s ease-out}
+main.ent-der{animation:ent-der .18s ease-out}
+@media(prefers-reduced-motion:reduce){main.sal-izq,main.sal-der,main.ent-izq,main.ent-der{animation:none}}
 .sigprogreso{position:fixed;bottom:0;left:0;height:3px;background:var(--area);z-index:50;transition:width .1s linear;border-radius:0 3px 3px 0}
 .tchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--fg);background:var(--bg);cursor:pointer}
 .tchip:hover{border-color:var(--c,var(--area))}
@@ -2393,17 +2402,18 @@ function vCancion(p) {
         const dg = $("#dirigir"); if (dg) dg.onclick = () => { st.dirigir = !st.dirigir; if (st.dirigir) { st.seguir = false; vivo && vivo.enviar({ i: ctxSet.i }); } render(); };
         const sg = $("#seguir"); if (sg) sg.onclick = () => { st.seguir = !st.seguir; ls.set("cifrados-seguir", st.seguir); if (st.seguir) st.dirigir = false; render(); };
         conectarVivo(ctxSet.s.id);
-        deslizar($("#cuerpo"), d => irItem(ctxSet.i + d));
+        deslizar($("#cuerpo"), d => irItem(ctxSet.i + d, d));
         iniciarDeteccionFondo();
       } else {
         salirVivo();
-        if (_navLista.length > 1) {
+        const nav = _navLista.length > 1 ? _navLista : canciones().map(x => x.id);
+        if (nav.length > 1) {
           const cid = c.id;
           deslizar($("#cuerpo"), d => {
-            const idx = _navLista.indexOf(cid);
+            const idx = nav.indexOf(cid);
             if (idx < 0) return;
             const ni = idx + d;
-            if (ni >= 0 && ni < _navLista.length) location.hash = urlCan(_navLista[ni]);
+            if (ni >= 0 && ni < nav.length) navAnimada(urlCan(nav[ni]), d);
           });
         }
       }
@@ -2416,12 +2426,13 @@ function irSeccion(nombre) {
   $$(".csec.vivo").forEach(x => x.classList.remove("vivo")); el.classList.add("vivo");
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function irItem(i) {
+function irItem(i, animDir) {
   if (!ctxSet) return;
   const s = D.uno("cif_sets", ctxSet.s.id) || ctxSet.s;
   if (i < 0 || i >= s.items.length) return;
   if (st.dirigir && vivo) vivo.enviar({ i });
-  location.hash = `${urlCan(s.items[i].cancion_id)}/set/${s.id}/${i}`;
+  const hash = `${urlCan(s.items[i].cancion_id)}/set/${s.id}/${i}`;
+  if (animDir) navAnimada(hash, animDir); else location.hash = hash;
 }
 function conectarVivo(setId) {
   if (vivo && vivo.id === setId) return;
@@ -2441,6 +2452,23 @@ function conectarVivo(setId) {
   vivo = { id: setId, ...ch };
 }
 function salirVivo() { if (vivo) { vivo.salir(); vivo = null; } st.dirigir = false; }
+function navAnimada(hash, dir) {
+  const m = $("main");
+  const noAnim = !m || matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (noAnim) { location.hash = hash; return; }
+  const sal = dir > 0 ? "sal-izq" : "sal-der";
+  m.classList.add(sal);
+  m.addEventListener("animationend", () => {
+    location.hash = hash;
+    requestAnimationFrame(() => {
+      const m2 = $("main");
+      if (!m2) return;
+      const ent = dir > 0 ? "ent-der" : "ent-izq";
+      m2.classList.add(ent);
+      m2.addEventListener("animationend", () => m2.classList.remove(ent), { once: true });
+    });
+  }, { once: true });
+}
 function deslizar(el, fn) {
   if (!el) return;
   let x0 = null, y0 = 0, t0 = 0, dragging = false;
@@ -2468,9 +2496,14 @@ function deslizar(el, fn) {
   el.addEventListener("touchstart", e => inicio(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
   el.addEventListener("touchmove", e => mover(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
   el.addEventListener("touchend", e => fin(e.changedTouches[0].clientX, e.changedTouches[0].clientY), { passive: true });
-  el.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") inicio(e.clientX, e.clientY); });
-  el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") mover(e.clientX, e.clientY); });
-  el.addEventListener("pointerup", e => { if (e.pointerType === "mouse") fin(e.clientX, e.clientY); });
+  el.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse") return;
+    inicio(e.clientX, e.clientY);
+    const mu = ev => { if (ev.pointerType === "mouse") mover(ev.clientX, ev.clientY); };
+    const fu = ev => { window.removeEventListener("pointermove", mu); window.removeEventListener("pointerup", fu); if (ev.pointerType === "mouse") fin(ev.clientX, ev.clientY); };
+    window.addEventListener("pointermove", mu);
+    window.addEventListener("pointerup", fu);
+  });
 }
 
 // Avance automático al fondo de la canción en un set
