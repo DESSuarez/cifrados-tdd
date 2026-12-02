@@ -2927,6 +2927,11 @@ const DIAG_ACORDES = {
   "Gsus4":[3,3,0,0,1,3],  "Csus4":[-1,3,3,0,1,1],   "Fsus4":[1,1,3,3,1,1],  "Bsus4":[-1,2,4,4,5,2],  "Absus4":[4,4,6,6,4,4],
   "Gsus2":[3,0,0,0,3,3],  "Csus2":[-1,3,3,0,1,0],   "Fsus2":[1,1,3,0,1,1],  "Esus2":[0,2,4,4,0,0],
   "F#7":  [2,4,2,3,2,2],
+  "Bm7":  [-1,2,4,2,3,2],
+  "Gmaj7":[3,2,0,0,0,2],  "Amaj7":[-1,0,2,1,2,0],   "Dmaj7":[-1,-1,0,2,2,2],  "Emaj7":[0,2,1,1,0,0],
+  "Cmaj9":[-1,3,0,0,0,0], "Gmaj9":[3,0,0,0,0,2],
+  "Gadd9":[3,0,0,2,0,3],  "Aadd9":[-1,0,2,4,2,0],   "Fadd9":[-1,-1,3,2,1,3],
+  "Am11": [-1,0,0,0,1,0], "Em11": [0,0,0,0,0,0],     "F#m11":[2,0,2,2,0,0],    "Bm11": [-1,2,0,2,3,0],
   "F#m":  [2,2,4,4,2,2],  "C#m":  [-1,4,6,6,5,4],   "G#m":  [4,4,6,6,4,4],
   "Ebm":  [-1,-1,1,3,4,2],"Bbm":  [-1,1,3,3,2,1],   "Fm":   [1,1,3,3,2,1],
   "Bb":   [-1,1,3,3,3,1], "Eb":   [-1,-1,1,3,4,3],  "Ab":   [4,4,6,6,6,4],
@@ -2942,6 +2947,10 @@ const BARRE_D = [-1,-1,0,2,3,2];
 const BARRE_Dm = [-1,-1,0,2,3,1];
 const BARRE_G = [3,2,0,0,0,3];
 const BARRE_Gm = [3,3,5,5,3,3];
+const BARRE_E7 = [0,2,0,1,0,0];
+const BARRE_A7 = [-1,0,2,0,2,0];
+const BARRE_Em7 = [0,2,2,0,3,0];
+const BARRE_Am7 = [-1,0,2,0,1,0];
 function derivaDiagrama(nombre) {
   const m = /^([A-G][#b♯♭]?)(.*)$/.exec(nombre);
   if (!m) return null;
@@ -2982,8 +2991,17 @@ function voicingsAcorde(nombre) {
     if (tD > 0) add((menor ? BARRE_Dm : BARRE_D).map(f => f < 0 ? -1 : f + tD), "Forma D");
     const tG = ((idx - 3) % 12 + 12) % 12;
     if (tG > 0) add((menor ? BARRE_Gm : BARRE_G).map(f => f < 0 ? -1 : f + tG), "Forma G");
+  } else if (cal === "7") {
+    const tE = idx === 0 ? 0 : idx;
+    add(BARRE_E7.map(f => f < 0 ? -1 : f + tE), "Forma E7");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add(BARRE_A7.map(f => f < 0 ? -1 : f + tA), "Forma A7");
+  } else if (cal === "m7") {
+    const tE = idx === 0 ? 0 : idx;
+    add(BARRE_Em7.map(f => f < 0 ? -1 : f + tE), "Forma Em7");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add(BARRE_Am7.map(f => f < 0 ? -1 : f + tA), "Forma Am7");
   } else {
-    // acordes con sufijo: formas CAGED de la raíz como referencia
     const tE = idx === 0 ? 0 : idx;
     add((menor ? BARRE_Em : BARRE_E).map(f => f < 0 ? -1 : f + tE), menor ? "Raíz Em" : "Raíz E");
     const tA = ((idx - 5) % 12 + 12) % 12;
