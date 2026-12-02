@@ -87,6 +87,7 @@ a{color:var(--area-ink)}
 .areanav .cnt{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
 .areanav .cnt:empty{display:none}
 .minsel{margin:0 4px 4px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-weight:700;width:calc(100% - 8px)}
+@media (max-width:900px){.minsel{height:48px;font-size:16px;border-radius:12px;margin:4px 4px 8px}}
 .sync{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--muted);padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:left}
 .sync i{width:9px;height:9px;border-radius:50%;flex:none;background:#1DB954}
 .sync.pend i{background:var(--sol)}.sync.off i{background:var(--muted)}.sync.local i{background:var(--baby-ink)}.sync.err i{background:var(--flame)}
@@ -228,9 +229,9 @@ fieldset:has([name="contenido"][value="letra"]:checked) #pdfnotlb{display:none}
 .temabtn svg{width:20px;height:20px}
 .mtop{display:none;align-items:center;gap:6px;margin:-8px 0 -4px -8px}
 @media (max-width:900px){
-  .side{position:fixed;left:0;top:0;bottom:0;width:min(296px,86vw);transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 0 48px rgba(0,0,0,.35);visibility:hidden}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(340px,92vw);transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 0 48px rgba(0,0,0,.35);visibility:hidden}
   body.menu-abierto .side{transform:none;visibility:visible}
-  .sideback{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
+  .sideback{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
   .sideclose,.hamb{display:grid}
   .mtop{display:flex}
   body.menu-abierto{overflow:hidden}
@@ -462,7 +463,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .brow .chips{align-items:center}
 .btn.badd{white-space:nowrap}
 .bandlink{color:var(--baby);font-weight:700;text-decoration:none}.bandlink:hover{text-decoration:underline}
-@media (max-width:640px){.buscador #q{flex-basis:100%}.buscador .btn{flex:1 1 0;min-width:0}}
+@media (max-width:640px){.buscador #q{flex-basis:100%}.buscador .btn{flex:1 1 0;min-width:0}
+.srow{flex-wrap:wrap;gap:4px 12px}.srow>div{flex:1 1 60%;min-width:0}.srow .chips{flex:0 1 auto;gap:4px}}
 .letra-h{font:500 12px var(--mono);letter-spacing:.12em;color:var(--muted);padding:14px 4px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
 .songs{list-style:none;margin:0;padding:0}
 .srow{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg);border-radius:10px;margin:0 -6px;padding:12px;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
@@ -1172,6 +1174,7 @@ select.fsel{padding:0 34px 0 14px;
   background-repeat:no-repeat;background-position:right 13px center;background-size:14px}
 .fsel.on{border-color:var(--area);color:var(--area-ink)}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:-8px}
+@media (max-width:640px){.filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.filtros::-webkit-scrollbar{display:none}.filtros>*{flex:none}}
 .momento{border:1px solid var(--line);border-left:5px solid var(--sea);border-radius:14px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .momento h3{margin:0;font:900 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
 .estr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0 2px;border-top:1px dashed var(--line);margin-top:4px}
@@ -2203,7 +2206,7 @@ function vLibreria() {
 const claveVista = c => (ctxSet ? `set:${ctxSet.s.id}:${ctxSet.i}` : c.id);
 /** El tono original solo lo cambia quien subió la canción (o el desarrollador). */
 const puedeTonoOriginal = c => !c || !c.id || esSuper() || !!(yo() && c.creada_por === yo().id);
-let ctxSet = null, vivo = null, _navLista = [];
+let ctxSet = null, vivo = null, _navLista = [], _scrollPos = {};
 /** «404» de canciones: explica qué pudo pasar, sugiere parecidas por el nombre de la dirección y lleva a la librería o al banco. */
 function vCancionNoEsta(x, borrada) {
   const palabras = String(x || "").replace(/-[0-9a-f]{4}$/, "").split("-").filter(w => w.length > 2 && !/^[0-9a-f]{8,}$/.test(w));
@@ -2471,6 +2474,8 @@ function navAnimada(hash, dir) {
   m.classList.add(sal);
   m.addEventListener("animationend", () => {
     location.hash = hash;
+    const saved = _scrollPos[hash]; delete _scrollPos[hash];
+    if (saved != null) requestAnimationFrame(() => window.scrollTo(0, saved));
     requestAnimationFrame(() => {
       const m2 = $("main");
       if (!m2) return;
@@ -2482,6 +2487,8 @@ function navAnimada(hash, dir) {
 }
 function entradaAnimada(hash, dir) {
   location.hash = hash;
+  const saved = _scrollPos[hash]; delete _scrollPos[hash];
+  if (saved != null) requestAnimationFrame(() => window.scrollTo(0, saved));
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   requestAnimationFrame(() => {
     const m2 = $("main");
@@ -2525,6 +2532,7 @@ function deslizar(el, fn) {
     }
     if (dir && eje === "h" && m && !noAnim()) {
       window.getSelection()?.removeAllRanges();
+      _scrollPos[location.hash] = window.scrollY;
       const dest = dir > 0 ? "-100%" : "100%";
       m.style.transition = "transform .15s ease-in, opacity .15s ease-in";
       m.style.transform = `translateX(${dest})`;
@@ -2535,6 +2543,7 @@ function deslizar(el, fn) {
     } else if (dir) {
       if (m) { m.style.transition = ""; m.style.transform = ""; m.style.opacity = ""; }
       window.getSelection()?.removeAllRanges();
+      _scrollPos[location.hash] = window.scrollY;
       fn(dir, false);
     } else if (m && eje === "h") {
       m.style.transition = "transform .2s ease-out, opacity .2s ease-out";
