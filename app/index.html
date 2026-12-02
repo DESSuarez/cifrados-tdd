@@ -235,6 +235,7 @@ fieldset:has([name="contenido"][value="letra"]:checked) #pdfnotlb{display:none}
   .sideclose,.hamb{display:grid}
   .mtop{display:flex}
   body.menu-abierto{overflow:hidden}
+  .maincol{overflow-x:clip}
   /* en el celular se desliza el menú completo (no solo la lista de en medio) y el gesto no pasa a la página de atrás */
   .side{height:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .side .areanav{flex:none;overflow:visible;min-height:auto}
@@ -410,6 +411,7 @@ label.lb small{font-weight:500;color:var(--muted)}
 .statstbl a{color:var(--area);text-decoration:none;font-weight:600}
 .statstbl a:hover{text-decoration:underline}
 .statstbl tr:hover td{background:var(--surface)}
+.statstblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
 @media(max-width:600px){.statstbl{font-size:12px}.statstbl th,.statstbl td{padding:6px 5px}}
 .sigbanner{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px;margin:24px -16px 0;border-top:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:15px;color:var(--muted);cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
 .sigbanner.visible{opacity:1;transform:translateY(0)}
@@ -2951,6 +2953,12 @@ const BARRE_E7 = [0,2,0,1,0,0];
 const BARRE_A7 = [-1,0,2,0,2,0];
 const BARRE_Em7 = [0,2,2,0,3,0];
 const BARRE_Am7 = [-1,0,2,0,1,0];
+const BARRE_Esus2 = [0,2,4,4,0,0];
+const BARRE_Asus2 = [-1,0,2,2,0,0];
+const BARRE_Esus4 = [0,2,2,2,0,0];
+const BARRE_Asus4 = [-1,0,2,2,3,0];
+const BARRE_Emaj7 = [0,2,1,1,0,0];
+const BARRE_Amaj7 = [-1,0,2,1,2,0];
 function derivaDiagrama(nombre) {
   const m = /^([A-G][#b♯♭]?)(.*)$/.exec(nombre);
   if (!m) return null;
@@ -3001,6 +3009,21 @@ function voicingsAcorde(nombre) {
     add(BARRE_Em7.map(f => f < 0 ? -1 : f + tE), "Forma Em7");
     const tA = ((idx - 5) % 12 + 12) % 12;
     if (tA > 0) add(BARRE_Am7.map(f => f < 0 ? -1 : f + tA), "Forma Am7");
+  } else if (cal === "sus2") {
+    const tE = idx === 0 ? 0 : idx;
+    add(BARRE_Esus2.map(f => f < 0 ? -1 : f + tE), "Forma Esus2");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add(BARRE_Asus2.map(f => f < 0 ? -1 : f + tA), "Forma Asus2");
+  } else if (cal === "sus4") {
+    const tE = idx === 0 ? 0 : idx;
+    add(BARRE_Esus4.map(f => f < 0 ? -1 : f + tE), "Forma Esus4");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add(BARRE_Asus4.map(f => f < 0 ? -1 : f + tA), "Forma Asus4");
+  } else if (cal === "maj7") {
+    const tE = idx === 0 ? 0 : idx;
+    add(BARRE_Emaj7.map(f => f < 0 ? -1 : f + tE), "Forma Emaj7");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add(BARRE_Amaj7.map(f => f < 0 ? -1 : f + tA), "Forma Amaj7");
   } else {
     const tE = idx === 0 ? 0 : idx;
     add((menor ? BARRE_Em : BARRE_E).map(f => f < 0 ? -1 : f + tE), menor ? "Raíz Em" : "Raíz E");
@@ -4193,9 +4216,9 @@ function vStats() {
         <button class="tchip ${filtro === "semana" ? "on" : ""}" data-sf="semana">Última semana</button>
         <button class="tchip ${filtro === "mes" ? "on" : ""}" data-sf="mes">Último mes</button>
       </div>
-      ${filas.length ? `<table class="statstbl"><thead><tr><th>#</th><th>Canción</th><th>Artista</th><th>⭐</th><th>👁 Apert.</th><th>👤 Pers.</th><th>⏱ Tiempo</th><th>⏱ Prom</th><th>📋 Sets</th></tr></thead><tbody>
+      ${filas.length ? `<div class="statstblwrap"><table class="statstbl"><thead><tr><th>#</th><th>Canción</th><th>Artista</th><th>⭐</th><th>👁 Apert.</th><th>👤 Pers.</th><th>⏱ Tiempo</th><th>⏱ Prom</th><th>📋 Sets</th></tr></thead><tbody>
         ${filas.map((f, i) => `<tr><td>${i + 1}</td><td><a href="${urlCan(f.id)}">${esc(f.titulo)}</a></td><td>${esc(f.autor)}</td><td>${f.estrellas || "—"}</td><td>${f.aperturas}</td><td>${f.personas}</td><td>${fmtTiempo(f.segundos)}</td><td>${f.aperturas ? fmtTiempo(Math.round(f.segundos / f.aperturas)) : "—"}</td><td>${f.enSets || "—"}</td></tr>`).join("")}
-      </tbody></table>` : `<div class="empty"><strong>Sin datos${filtro !== "todo" ? " en este periodo" : ""}</strong><p>Cuando los usuarios abran canciones, aquí aparecerán las estadísticas.</p></div>`}
+      </tbody></table></div>` : `<div class="empty"><strong>Sin datos${filtro !== "todo" ? " en este periodo" : ""}</strong><p>Cuando los usuarios abran canciones, aquí aparecerán las estadísticas.</p></div>`}
     </div>`;
   return {
     band: bandHTML({ tag: "Admin", titulo: "Estadísticas" }),

@@ -15,4 +15,4 @@ create policy "cif_estrellas_delete" on cif_estrellas for delete using (persona_
 
 create index if not exists idx_estrellas_cancion on cif_estrellas(cancion_id);
 
-grant select, insert, delete on cif_estrellas to authenticated;
+grant select, insert, update, delete on cif_estrellas to authenticated;
