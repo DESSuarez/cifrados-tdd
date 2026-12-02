@@ -636,14 +636,18 @@ button.csvoz{cursor:pointer}
 .diagcard .dnm{font:800 13px var(--display);margin-bottom:2px;white-space:nowrap}
 .diagcard svg{display:block}
 /* Popup de voicings al picar un acorde */
-.acordepop{position:fixed;z-index:200;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,.35);max-width:min(360px,90vw);pointer-events:auto}
-.acordepop .apnombre{font:800 18px var(--display);color:var(--acorde);margin:0 0 8px}
-.acordepop .apvoicings{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.acordepop-bg{position:fixed;inset:0;z-index:199;background:rgba(0,0,0,.3)}
+.acordepop{position:fixed;z-index:200;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px 14px;box-shadow:0 12px 48px rgba(0,0,0,.4);max-width:min(520px,94vw);pointer-events:auto}
+.acordepop .aptop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.acordepop .apnombre{font:800 22px var(--display);color:var(--acorde);flex:1}
+.acordepop .apx{width:32px;height:32px;border:0;background:var(--bg);border-radius:50%;font:700 16px var(--body);color:var(--fg);cursor:pointer;display:grid;place-items:center}
+.acordepop .apx:hover{background:var(--line)}
+.acordepop .apvoicings{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .acordepop .apv{text-align:center;flex:0 0 auto}
-.acordepop .apv .apetiq{font:600 11px var(--mono);color:var(--muted);margin-top:2px}
-.acordepop-bg{position:fixed;inset:0;z-index:199;background:transparent}
-.ck.guitarrista{cursor:pointer}
+.acordepop .apv .apetiq{font:600 12px var(--mono);color:var(--muted);margin-top:4px}
+.ck.guitarrista{cursor:pointer;text-decoration-style:dotted;text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--acorde) 40%,transparent)}
 .ck.guitarrista:active{opacity:.6}
+@media (max-width:640px){.acordepop{left:3vw!important;right:3vw!important;width:auto!important;bottom:env(safe-area-inset-bottom,0);top:auto!important;border-radius:16px 16px 0 0;max-height:50vh}}
 @media (max-width:1100px){.item{grid-template-columns:auto 22px 1fr}.item .opts{grid-column:1/-1;justify-content:flex-start}}
 @media (max-width:640px){
   .item{padding:10px;gap:8px}
@@ -2917,7 +2921,12 @@ const DIAG_ACORDES = {
   "Fmaj7":[1,1,2,2,3,1],  "Cmaj7":[-1,3,2,0,0,0],
   "Dsus4":[-1,-1,0,2,3,3],"Asus4":[-1,0,2,2,3,0],   "Esus4":[0,2,2,2,0,0],
   "Dsus2":[-1,-1,0,2,3,0],"Asus2":[-1,0,2,2,0,0],
-  "Dadd9":[-1,-1,0,2,3,0],"Cadd9":[-1,3,2,0,3,0],
+  "Dadd9":[-1,-1,0,2,3,0],"Cadd9":[-1,3,2,0,3,0],"Eadd9":[0,2,2,1,0,2],
+  "F7":   [1,1,2,1,3,1],  "Bb7":  [-1,1,3,1,3,1],  "Ab7":  [4,4,6,4,6,4],  "Eb7":  [-1,-1,1,3,2,3],  "Db7":  [-1,-1,3,4,2,4],
+  "F#m7": [2,0,2,2,2,0],  "C#m7": [-1,4,6,4,5,4],   "G#m7": [4,4,6,4,4,4],  "Bbm7": [-1,1,3,1,2,1],
+  "Gsus4":[3,3,0,0,1,3],  "Csus4":[-1,3,3,0,1,1],   "Fsus4":[1,1,3,3,1,1],  "Bsus4":[-1,2,4,4,5,2],  "Absus4":[4,4,6,6,4,4],
+  "Gsus2":[3,0,0,0,3,3],  "Csus2":[-1,3,3,0,1,0],   "Fsus2":[1,1,3,0,1,1],  "Esus2":[0,2,4,4,0,0],
+  "F#7":  [2,4,2,3,2,2],
   "F#m":  [2,2,4,4,2,2],  "C#m":  [-1,4,6,6,5,4],   "G#m":  [4,4,6,6,4,4],
   "Ebm":  [-1,-1,1,3,4,2],"Bbm":  [-1,1,3,3,2,1],   "Fm":   [1,1,3,3,2,1],
   "Bb":   [-1,1,3,3,3,1], "Eb":   [-1,-1,1,3,4,3],  "Ab":   [4,4,6,6,6,4],
@@ -2960,22 +2969,27 @@ function voicingsAcorde(nombre) {
   const idx = C.notaIdx(m[1]), cal = m[2];
   if (idx < 0) return [];
   const menor = /^m(?!aj)/.test(cal), basico = cal === "" || cal === "m";
-  const vs = [];
-  if (DIAG_ACORDES[nombre]) vs.push({ t: DIAG_ACORDES[nombre], n: "Abierto" });
+  const vs = [], add = (t, n) => { if (t && !vs.some(v => v.t.join() === t.join())) vs.push({ t, n }); };
+  if (DIAG_ACORDES[nombre]) add(DIAG_ACORDES[nombre], "Abierto");
   if (basico) {
-    const tE = idx === 0 ? 0 : idx, bE = menor ? BARRE_Em : BARRE_E;
-    const fE = bE.map(f => f < 0 ? -1 : f + tE);
-    if (!vs.some(v => v.t.join() === fE.join())) vs.push({ t: fE, n: "Forma E" });
-    const tA = ((idx - 5) % 12 + 12) % 12, bA = menor ? BARRE_Am : BARRE_A;
-    if (tA > 0) { const fA = bA.map(f => f < 0 ? -1 : f + tA); if (!vs.some(v => v.t.join() === fA.join())) vs.push({ t: fA, n: "Forma A" }); }
-    const tC = ((idx - 8) % 12 + 12) % 12, bC = menor ? BARRE_Cm : BARRE_C;
-    if (tC > 0) { const fC = bC.map(f => f < 0 ? -1 : f + tC); if (!vs.some(v => v.t.join() === fC.join())) vs.push({ t: fC, n: "Forma C" }); }
-    const tD = ((idx - 10) % 12 + 12) % 12, bD = menor ? BARRE_Dm : BARRE_D;
-    if (tD > 0) { const fD = bD.map(f => f < 0 ? -1 : f + tD); if (!vs.some(v => v.t.join() === fD.join())) vs.push({ t: fD, n: "Forma D" }); }
-    const tG = ((idx - 3) % 12 + 12) % 12, bG = menor ? BARRE_Gm : BARRE_G;
-    if (tG > 0) { const fG = bG.map(f => f < 0 ? -1 : f + tG); if (!vs.some(v => v.t.join() === fG.join())) vs.push({ t: fG, n: "Forma G" }); }
+    const tE = idx === 0 ? 0 : idx;
+    add((menor ? BARRE_Em : BARRE_E).map(f => f < 0 ? -1 : f + tE), "Forma E");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add((menor ? BARRE_Am : BARRE_A).map(f => f < 0 ? -1 : f + tA), "Forma A");
+    const tC = ((idx - 8) % 12 + 12) % 12;
+    if (tC > 0) add((menor ? BARRE_Cm : BARRE_C).map(f => f < 0 ? -1 : f + tC), "Forma C");
+    const tD = ((idx - 10) % 12 + 12) % 12;
+    if (tD > 0) add((menor ? BARRE_Dm : BARRE_D).map(f => f < 0 ? -1 : f + tD), "Forma D");
+    const tG = ((idx - 3) % 12 + 12) % 12;
+    if (tG > 0) add((menor ? BARRE_Gm : BARRE_G).map(f => f < 0 ? -1 : f + tG), "Forma G");
+  } else {
+    // acordes con sufijo: formas CAGED de la raíz como referencia
+    const tE = idx === 0 ? 0 : idx;
+    add((menor ? BARRE_Em : BARRE_E).map(f => f < 0 ? -1 : f + tE), menor ? "Raíz Em" : "Raíz E");
+    const tA = ((idx - 5) % 12 + 12) % 12;
+    if (tA > 0) add((menor ? BARRE_Am : BARRE_A).map(f => f < 0 ? -1 : f + tA), menor ? "Raíz Am" : "Raíz A");
   }
-  if (vs.length === 0) { const d = obtDiagrama(nombre); if (d) vs.push({ t: d, n: "Básico" }); }
+  if (vs.length === 0) { const d = obtDiagrama(nombre); if (d) add(d, "Básico"); }
   return vs.slice(0, 5);
 }
 function cerrarAcordePop() { $$(".acordepop,.acordepop-bg").forEach(e => e.remove()); }
@@ -2983,48 +2997,47 @@ function mostrarAcordePop(nombre, ancla) {
   cerrarAcordePop();
   const vs = voicingsAcorde(nombre);
   if (!vs.length) return;
+  const movil = innerWidth <= 640;
   const bg = document.createElement("div"); bg.className = "acordepop-bg"; bg.onclick = cerrarAcordePop;
   const pop = document.createElement("div"); pop.className = "acordepop";
-  pop.innerHTML = `<div class="apnombre">${C.esc(nombre)}</div><div class="apvoicings">${vs.map(v => `<div class="apv">${diagSVG(nombre, v.t)}<div class="apetiq">${C.esc(v.n)}</div></div>`).join("")}</div>`;
+  const sz = movil ? 72 : 96;
+  pop.innerHTML = `<div class="aptop"><div class="apnombre">${C.esc(nombre)}</div><button class="apx" title="Cerrar">✕</button></div><div class="apvoicings">${vs.map(v => `<div class="apv">${diagSVG(nombre, v.t, sz)}<div class="apetiq">${C.esc(v.n)}</div></div>`).join("")}</div>`;
   document.body.append(bg, pop);
+  pop.querySelector(".apx").onclick = cerrarAcordePop;
+  if (movil) { pop.style.left = ""; pop.style.top = ""; return; }
   const r = ancla.getBoundingClientRect();
-  let top = r.bottom + 6, left = r.left;
+  let top = r.bottom + 8, left = r.left;
   pop.style.left = "0"; pop.style.top = "0";
   requestAnimationFrame(() => {
     const pw = pop.offsetWidth, ph = pop.offsetHeight;
-    if (top + ph > innerHeight - 10) top = r.top - ph - 6;
+    if (top + ph > innerHeight - 10) top = r.top - ph - 8;
     if (left + pw > innerWidth - 10) left = innerWidth - pw - 10;
     if (left < 10) left = 10;
     pop.style.left = left + "px"; pop.style.top = top + "px";
   });
 }
-function diagSVG(nombre, trastes) {
-  const W = 48, H = 60, mx = 8, my = 14, sw = (W - mx * 2) / 5, sh = (H - my - 4) / 4;
+function diagSVG(nombre, trastes, tam) {
+  const W = tam || 48, H = Math.round(W * 1.25), mx = Math.round(W * .17), my = Math.round(H * .23), sw = (W - mx * 2) / 5, sh = (H - my - Math.round(H * .07)) / 4;
   const minT = Math.min(...trastes.filter(f => f > 0));
   const maxT = Math.max(...trastes.filter(f => f > 0));
   const offset = maxT <= 4 ? 0 : minT - 1;
   let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  const c = "var(--fg)", bg = "var(--bg,#fff)";
-  // cejuela o indicador de traste
-  if (offset === 0) svg += `<rect x="${mx - 1}" y="${my - 2}" width="${sw * 5 + 2}" height="3" fill="${c}"/>`;
-  else svg += `<text x="${mx - 5}" y="${my + sh / 2 + 3}" font-size="8" fill="${c}" text-anchor="middle" font-family="var(--mono)">${offset + 1}</text>`;
-  // cuerdas
-  for (let i = 0; i < 6; i++) svg += `<line x1="${mx + i * sw}" y1="${my}" x2="${mx + i * sw}" y2="${my + sh * 4}" stroke="${c}" stroke-width="1" opacity=".5"/>`;
-  // trastes
-  for (let j = 0; j <= 4; j++) svg += `<line x1="${mx}" y1="${my + j * sh}" x2="${mx + 5 * sw}" y2="${my + j * sh}" stroke="${c}" stroke-width="${j === 0 ? 1.5 : 0.8}" opacity=".5"/>`;
-  // dedos, X, O
+  const s = W / 48, c = "var(--fg)", bg = "var(--bg,#fff)";
+  if (offset === 0) svg += `<rect x="${mx - s}" y="${my - 2 * s}" width="${sw * 5 + 2 * s}" height="${3 * s}" fill="${c}"/>`;
+  else svg += `<text x="${mx - 5 * s}" y="${my + sh / 2 + 3 * s}" font-size="${8 * s}" fill="${c}" text-anchor="middle" font-family="var(--mono)">${offset + 1}</text>`;
+  for (let i = 0; i < 6; i++) svg += `<line x1="${mx + i * sw}" y1="${my}" x2="${mx + i * sw}" y2="${my + sh * 4}" stroke="${c}" stroke-width="${s}" opacity=".5"/>`;
+  for (let j = 0; j <= 4; j++) svg += `<line x1="${mx}" y1="${my + j * sh}" x2="${mx + 5 * sw}" y2="${my + j * sh}" stroke="${c}" stroke-width="${j === 0 ? 1.5 * s : 0.8 * s}" opacity=".5"/>`;
   for (let i = 0; i < 6; i++) {
     const f = trastes[i], x = mx + i * sw;
-    if (f < 0) svg += `<text x="${x}" y="${my - 4}" font-size="8" fill="${c}" text-anchor="middle" font-family="var(--mono)">×</text>`;
-    else if (f === 0 || f - offset === 0) svg += `<circle cx="${x}" cy="${my - 5}" r="2.5" fill="none" stroke="${c}" stroke-width="1.2"/>`;
-    else svg += `<circle cx="${x}" cy="${my + (f - offset - 0.5) * sh}" r="3.5" fill="${c}"/>`;
+    if (f < 0) svg += `<text x="${x}" y="${my - 4 * s}" font-size="${8 * s}" fill="${c}" text-anchor="middle" font-family="var(--mono)">×</text>`;
+    else if (f === 0 || f - offset === 0) svg += `<circle cx="${x}" cy="${my - 5 * s}" r="${2.5 * s}" fill="none" stroke="${c}" stroke-width="${1.2 * s}"/>`;
+    else svg += `<circle cx="${x}" cy="${my + (f - offset - 0.5) * sh}" r="${3.5 * s}" fill="${c}"/>`;
   }
-  // cejilla
   if (offset > 0) {
     const cejPos = trastes.filter(f => f === minT);
     if (cejPos.length >= 2) {
       const primero = trastes.indexOf(minT), ultimo = trastes.lastIndexOf(minT);
-      svg += `<rect x="${mx + primero * sw - 3}" y="${my + (minT - offset - 0.5) * sh - 3.5}" width="${(ultimo - primero) * sw + 6}" height="7" rx="3.5" fill="${c}"/>`;
+      svg += `<rect x="${mx + primero * sw - 3 * s}" y="${my + (minT - offset - 0.5) * sh - 3.5 * s}" width="${(ultimo - primero) * sw + 6 * s}" height="${7 * s}" rx="${3.5 * s}" fill="${c}"/>`;
     }
   }
   svg += "</svg>";
