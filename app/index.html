@@ -635,6 +635,15 @@ button.csvoz{cursor:pointer}
 .diagcard{flex:0 0 auto;text-align:center;cursor:default}
 .diagcard .dnm{font:800 13px var(--display);margin-bottom:2px;white-space:nowrap}
 .diagcard svg{display:block}
+/* Popup de voicings al picar un acorde */
+.acordepop{position:fixed;z-index:200;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,.35);max-width:min(360px,90vw);pointer-events:auto}
+.acordepop .apnombre{font:800 18px var(--display);color:var(--acorde);margin:0 0 8px}
+.acordepop .apvoicings{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.acordepop .apv{text-align:center;flex:0 0 auto}
+.acordepop .apv .apetiq{font:600 11px var(--mono);color:var(--muted);margin-top:2px}
+.acordepop-bg{position:fixed;inset:0;z-index:199;background:transparent}
+.ck.guitarrista{cursor:pointer}
+.ck.guitarrista:active{opacity:.6}
 @media (max-width:1100px){.item{grid-template-columns:auto 22px 1fr}.item .opts{grid-column:1/-1;justify-content:flex-start}}
 @media (max-width:640px){
   .item{padding:10px;gap:8px}
@@ -1355,7 +1364,7 @@ const st = {
   tonoVista: {},  // por canción en esta sesión
   capo: {},
   editando: false, arrastrando: false, abiertos: new Set(),
-  dirigir: false, seguir: ls.get("cifrados-seguir", true), modoVoces: ls.get("cifrados-voces2", true), diagramas: ls.get("cifrados-diag", false),
+  dirigir: false, seguir: ls.get("cifrados-seguir", true), modoVoces: ls.get("cifrados-voces2", true),
 };
 // una sola notación: americano (C D E), latino (Do Re Mi) o Nashville (1 4 5)
 if (!st.estilo.notacion) st.estilo.notacion = st.estilo.nashville ? "nashville" : st.estilo.latina ? "latino" : "americano";
@@ -2297,7 +2306,6 @@ function vCancion(p) {
     ${esMusico() && puedeEditarCancion(c) ? `<a class="ctl noesc" href="#editar/${c.id}">✎ Editar</a>` : ""}
     <button class="ctl noesc" id="tprint" title="Exportar PDF (1 o 2 columnas)">⎙ PDF</button>
     ${ctxSet ? `<button class="ctl noesc ${st.modoVoces ? "on" : ""}" id="tvoces" title="Mostrar u ocultar la voz principal y los coros junto a cada parte de la letra (solo en sets)">🎤 Voces</button>` : ""}
-    ${!e.sinAcordes ? `<button class="ctl noesc ${st.diagramas ? "on" : ""}" id="tdiag" title="Diagramas de guitarra para cada acorde">🎸 Acordes</button>` : ""}
     </div>
   </div>
   <div class="tonosbar noesc ${st.tonosAbiertos ? "abierta" : ""}">
@@ -2313,7 +2321,6 @@ function vCancion(p) {
     ${ctxSet && editaSet(ctxSet.s) && ctxSet.item && ctxSet.item.tono !== tono ? `<button class="btn xs ghost" id="gset">Usar ${esc(tono)} en este set</button>` : ""}
   </div>
   ${secs.length > 1 ? `<div class="secchips noesc">${secs.map(s => `<button data-ir="${esc(s)}" style="--sc:var(${C.colorSeccion(s)})">${esc(s)}</button>`).join("")}</div>` : ""}
-  ${st.diagramas && !e.sinAcordes ? `<div class="diagstrip noesc">${diagStrip(c.contenido, semis, C.usaBemoles(tono))}</div>` : ""}
   <article class="cuerpo ${e.cols === 2 ? "dos" : ""} ${e.sinAcordes ? "sinacordes" : ""}" id="cuerpo">${html}</article>
   <div class="minipl noesc" id="minipl" hidden></div>
   <div class="panelx">
@@ -2330,6 +2337,18 @@ function vCancion(p) {
     main,
     after() {
       if (_vw.cid !== c.id) registrarView(c.id);
+      if (esGuitarrista()) {
+        const cuerpo = $("#cuerpo");
+        if (cuerpo) {
+          cuerpo.querySelectorAll(".ck:not(.cr):not(.ca)").forEach(b => b.classList.add("guitarrista"));
+          cuerpo.addEventListener("click", ev => {
+            const b = ev.target.closest(".ck.guitarrista");
+            if (!b) return;
+            ev.stopPropagation();
+            mostrarAcordePop(b.textContent.trim(), b);
+          });
+        }
+      }
       const sb = $("#togglestar"); if (sb) sb.onclick = () => { toggleEstrella(c.id); render(); };
       const ponTono = t => { st.tonoVista[kv] = t; render(); if (rep.track && rep.auto) ajustarPitch(); if (st.dirigir && vivo && ctxSet) vivo.enviar({ i: ctxSet.i, tono: t, capo: st.capo[kv] || 0 }); };
       $("#tsel").onchange = ev => { ev.target.blur(); ponTono(ev.target.value); };
@@ -2381,7 +2400,6 @@ function vCancion(p) {
       $("#tmasopc").onclick = () => { st.ctlAbierta = !st.ctlAbierta; render(); };
       $("#ttonos").onclick = () => { st.tonosAbiertos = !st.tonosAbiertos; render(); };
       const tv = $("#tvoces"); if (tv) tv.onclick = () => { st.modoVoces = !st.modoVoces; ls.set("cifrados-voces2", st.modoVoces); render(); };
-      const td = $("#tdiag"); if (td) td.onclick = () => { st.diagramas = !st.diagramas; ls.set("cifrados-diag", st.diagramas); render(); };
       $$("[data-pvoz]").forEach(b => b.onclick = () => elegirVoces(ctxSet.s.id, ctxSet.i, b.dataset.pvoz));
       const ca = $("#cadd"); if (ca) ca.onclick = async () => {
         const m = minActual(); ca.disabled = true;
@@ -2565,6 +2583,21 @@ function deslizar(el, fn) {
     window.addEventListener("pointermove", mu);
     window.addEventListener("pointerup", fu);
   });
+  // trackpad: two-finger horizontal swipe genera wheel events
+  let wdx = 0, wTimer = 0, wBusy = false;
+  el.addEventListener("wheel", e => {
+    if (wBusy || noAnim()) return;
+    if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.2) { wdx = 0; return; }
+    wdx += e.deltaX;
+    clearTimeout(wTimer);
+    wTimer = setTimeout(() => { wdx = 0; }, 300);
+    if (Math.abs(wdx) > 120) {
+      const d = wdx > 0 ? 1 : -1; wdx = 0; wBusy = true;
+      _scrollPos[location.hash] = window.scrollY;
+      fn(d, false);
+      setTimeout(() => { wBusy = false; }, 400);
+    }
+  }, { passive: true });
 }
 
 // Avance automático al fondo de la canción en un set
@@ -2894,16 +2927,20 @@ const BARRE_E = [0,2,2,1,0,0];
 const BARRE_Em = [0,2,2,0,0,0];
 const BARRE_A = [-1,0,2,2,2,0];
 const BARRE_Am = [-1,0,2,2,1,0];
+const BARRE_C = [-1,3,2,0,1,0];
+const BARRE_Cm = [-1,3,5,5,4,3];
+const BARRE_D = [-1,-1,0,2,3,2];
+const BARRE_Dm = [-1,-1,0,2,3,1];
+const BARRE_G = [3,2,0,0,0,3];
+const BARRE_Gm = [3,3,5,5,3,3];
 function derivaDiagrama(nombre) {
   const m = /^([A-G][#b♯♭]?)(.*)$/.exec(nombre);
   if (!m) return null;
   const idx = C.notaIdx(m[1]), cal = m[2];
   if (idx < 0) return null;
   const menor = /^m(?!aj)/.test(cal);
-  // forma E (cejilla en traste = idx, o idx-1 si no es 0)
   const trasteE = idx === 0 ? 0 : idx;
   const baseE = menor ? BARRE_Em : BARRE_E;
-  // forma A (cejilla en traste = (idx+3)%12 o (idx+2)%12 según acorde)
   const trasteA = ((idx - 5) % 12 + 12) % 12;
   const baseA = menor ? BARRE_Am : BARRE_A;
   if (cal === "" || cal === "m") {
@@ -2916,6 +2953,50 @@ function derivaDiagrama(nombre) {
 function obtDiagrama(nombre) {
   if (DIAG_ACORDES[nombre]) return DIAG_ACORDES[nombre];
   return derivaDiagrama(nombre);
+}
+function voicingsAcorde(nombre) {
+  const m = /^([A-G][#b♯♭]?)(.*)$/.exec(nombre);
+  if (!m) return [];
+  const idx = C.notaIdx(m[1]), cal = m[2];
+  if (idx < 0) return [];
+  const menor = /^m(?!aj)/.test(cal), basico = cal === "" || cal === "m";
+  const vs = [];
+  if (DIAG_ACORDES[nombre]) vs.push({ t: DIAG_ACORDES[nombre], n: "Abierto" });
+  if (basico) {
+    const tE = idx === 0 ? 0 : idx, bE = menor ? BARRE_Em : BARRE_E;
+    const fE = bE.map(f => f < 0 ? -1 : f + tE);
+    if (!vs.some(v => v.t.join() === fE.join())) vs.push({ t: fE, n: "Forma E" });
+    const tA = ((idx - 5) % 12 + 12) % 12, bA = menor ? BARRE_Am : BARRE_A;
+    if (tA > 0) { const fA = bA.map(f => f < 0 ? -1 : f + tA); if (!vs.some(v => v.t.join() === fA.join())) vs.push({ t: fA, n: "Forma A" }); }
+    const tC = ((idx - 8) % 12 + 12) % 12, bC = menor ? BARRE_Cm : BARRE_C;
+    if (tC > 0) { const fC = bC.map(f => f < 0 ? -1 : f + tC); if (!vs.some(v => v.t.join() === fC.join())) vs.push({ t: fC, n: "Forma C" }); }
+    const tD = ((idx - 10) % 12 + 12) % 12, bD = menor ? BARRE_Dm : BARRE_D;
+    if (tD > 0) { const fD = bD.map(f => f < 0 ? -1 : f + tD); if (!vs.some(v => v.t.join() === fD.join())) vs.push({ t: fD, n: "Forma D" }); }
+    const tG = ((idx - 3) % 12 + 12) % 12, bG = menor ? BARRE_Gm : BARRE_G;
+    if (tG > 0) { const fG = bG.map(f => f < 0 ? -1 : f + tG); if (!vs.some(v => v.t.join() === fG.join())) vs.push({ t: fG, n: "Forma G" }); }
+  }
+  if (vs.length === 0) { const d = obtDiagrama(nombre); if (d) vs.push({ t: d, n: "Básico" }); }
+  return vs.slice(0, 5);
+}
+function cerrarAcordePop() { $$(".acordepop,.acordepop-bg").forEach(e => e.remove()); }
+function mostrarAcordePop(nombre, ancla) {
+  cerrarAcordePop();
+  const vs = voicingsAcorde(nombre);
+  if (!vs.length) return;
+  const bg = document.createElement("div"); bg.className = "acordepop-bg"; bg.onclick = cerrarAcordePop;
+  const pop = document.createElement("div"); pop.className = "acordepop";
+  pop.innerHTML = `<div class="apnombre">${C.esc(nombre)}</div><div class="apvoicings">${vs.map(v => `<div class="apv">${diagSVG(nombre, v.t)}<div class="apetiq">${C.esc(v.n)}</div></div>`).join("")}</div>`;
+  document.body.append(bg, pop);
+  const r = ancla.getBoundingClientRect();
+  let top = r.bottom + 6, left = r.left;
+  pop.style.left = "0"; pop.style.top = "0";
+  requestAnimationFrame(() => {
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    if (top + ph > innerHeight - 10) top = r.top - ph - 6;
+    if (left + pw > innerWidth - 10) left = innerWidth - pw - 10;
+    if (left < 10) left = 10;
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  });
 }
 function diagSVG(nombre, trastes) {
   const W = 48, H = 60, mx = 8, my = 14, sw = (W - mx * 2) / 5, sh = (H - my - 4) / 4;
@@ -3039,6 +3120,7 @@ async function elegirVoces(setId, i, sec) {
 const ROLES_MUSICA = ["Voz principal", "Coros", "Piano", "Teclados", "Guitarra acústica", "Guitarra eléctrica", "Bajo", "Batería", "Percusión", "Violín", "Dirección musical"];
 const rolesDe = p => String((p && p.voz) || "").split(/\s*[,;·]\s*/).map(x => x.trim()).filter(Boolean);
 const esCantante = p => /voz|coro|cant|soprano|tenor|bar[ií]tono|contralto|alto/i.test((p && p.voz) || "");
+const esGuitarrista = () => { const p = miPerfil(); return p && /guitarra/i.test(p.voz || ""); };
 /** Para el modo Voces: todos los del set, primero quienes cantan (según su perfil), luego quienes dirigen o cantan y al final los demás. */
 function cantantesDe(gente) {
   const peso = x => (esCantante(x) ? 0 : x.artista ? 1 : 2);
