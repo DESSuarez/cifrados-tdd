@@ -18,7 +18,7 @@ Librería de cifrados compartida por todos los ministerios de Tiempo de Dios: tr
 `cd app && python3 -m http.server 8000`. Sin `config.publico.js` lleno corre en modo local (IndexedDB).
 
 ## Despliegue
-- Producción: `cifrados.tiempodedios.mx` (Hostinger). Repo privado `github.com/DESSuarez/cifrados-tdd`, rama `main`.
+- Producción: `cifrados.tiempodedios.mx` (Hostinger). Repo `github.com/Tiempo-de-Dios/cifrados-tdd` (organización de GitHub de Tiempo de Dios desde el 2 de diciembre de 2026; antes `DESSuarez`), rama `main`.
 - El sitio `tiempodedios.mx` ya usa su conexión GitHub de Hostinger para la Bitácora, así que Cifrados se sube con GitHub Actions por FTP (`.github/workflows/desplegar.yml`) en cada push. Secretos: `FTP_SERVIDOR`, `FTP_USUARIO`, `FTP_CONTRASENA` (cuenta FTP limitada a la carpeta del subdominio). El `.htaccess` sirve solo `app/`.
 - Supabase: proyecto propio `cifrados-tdd` (no el de la Bitácora, para no mezclar cuentas).
 - Después: Capacitor para Mac y iPhone con el mismo código.
