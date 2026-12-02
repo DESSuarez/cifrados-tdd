@@ -647,8 +647,12 @@ button.csvoz{cursor:pointer}
 .acordepop .apvoicings{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .acordepop .apv{text-align:center;flex:0 0 auto}
 .acordepop .apv .apetiq{font:600 12px var(--mono);color:var(--muted);margin-top:4px}
-.ck.guitarrista{cursor:pointer;text-decoration-style:dotted;text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--acorde) 40%,transparent)}
+.ck.guitarrista{cursor:pointer;display:inline-block;text-decoration-style:dotted;text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--acorde) 40%,transparent)}
 .ck.guitarrista:active{opacity:.6}
+.ck.guitarrista[data-vl]::before{content:attr(data-vl);display:block;font:500 8px/1 var(--mono);color:var(--muted);letter-spacing:.04em;margin-bottom:1px;opacity:.7}
+.apv{cursor:pointer;border-radius:8px;padding:4px;border:2px solid transparent}
+.apv:hover{background:color-mix(in srgb,var(--acorde) 8%,transparent)}
+.apv.apsel{border-color:var(--acorde);background:color-mix(in srgb,var(--acorde) 6%,transparent)}
 @media (max-width:640px){.acordepop{left:3vw!important;right:3vw!important;width:auto!important;bottom:env(safe-area-inset-bottom,0);top:auto!important;border-radius:16px 16px 0 0;max-height:50vh}}
 @media (max-width:1100px){.item{grid-template-columns:auto 22px 1fr}.item .opts{grid-column:1/-1;justify-content:flex-start}}
 @media (max-width:640px){
@@ -2343,10 +2347,10 @@ function vCancion(p) {
     main,
     after() {
       if (_vw.cid !== c.id) registrarView(c.id);
-      if (esGuitarrista()) {
+      {
         const cuerpo = $("#cuerpo");
         if (cuerpo) {
-          cuerpo.querySelectorAll(".ck:not(.cr):not(.ca)").forEach(b => b.classList.add("guitarrista"));
+          vlInit(cuerpo);
           cuerpo.addEventListener("click", ev => {
             const b = ev.target.closest(".ck.guitarrista");
             if (!b) return;
@@ -3040,18 +3044,69 @@ function voicingsAcorde(nombre) {
   if (vs.length === 0) { const d = obtDiagrama(nombre); if (d) add(d, "Básico"); }
   return vs.slice(0, 5);
 }
+const _CUERDAS_MIDI = [40, 45, 50, 55, 59, 64];
+function centroTraste(v) { const fs = v.filter(f => f >= 0); return fs.length ? fs.reduce((s, f) => s + f, 0) / fs.length : 0; }
+function notasPitch(v) { const ns = new Set(); v.forEach((f, i) => { if (f >= 0) ns.add((_CUERDAS_MIDI[i] + f) % 12); }); return ns; }
+function scoreVoicing(v, ant) { if (!ant) return 0; const d = Math.abs(centroTraste(v) - centroTraste(ant)); const na = notasPitch(ant), nv = notasPitch(v); let c = 0; nv.forEach(n => { if (na.has(n)) c++; }); return -d * 10 + c * 3; }
+function voicingsOrdenados(nombre, ant) {
+  const vs = voicingsAcorde(nombre);
+  if (!vs.length || !ant) return vs;
+  return [...vs].sort((a, b) => scoreVoicing(b.t, ant) - scoreVoicing(a.t, ant));
+}
+let _vlState = null;
+function vlInit(cuerpo) {
+  const acordes = [...cuerpo.querySelectorAll(".ck:not(.cr):not(.ca)")];
+  acordes.forEach(b => b.classList.add("guitarrista"));
+  const elegido = new Map();
+  let prev = null;
+  acordes.forEach((b, i) => {
+    const nombre = b.textContent.trim();
+    const vs = voicingsOrdenados(nombre, prev);
+    if (!vs.length) return;
+    elegido.set(i, vs[0]);
+    b.dataset.vli = i;
+    const pos = vs[0].t.filter(f => f > 0);
+    b.dataset.vl = pos.length ? Math.min(...pos) : "○";
+    prev = vs[0].t;
+  });
+  _vlState = { acordes, elegido };
+}
+function vlRecalc(desde) {
+  if (!_vlState) return;
+  const { acordes, elegido } = _vlState;
+  let prev = desde > 0 ? (elegido.get(desde - 1) || {}).t || null : null;
+  for (let i = desde; i < acordes.length; i++) {
+    const b = acordes[i], nombre = b.textContent.trim();
+    const vs = voicingsOrdenados(nombre, prev);
+    if (!vs.length) continue;
+    if (!elegido.has(i) || i >= desde) elegido.set(i, vs[0]);
+    const pos = elegido.get(i).t.filter(f => f > 0);
+    b.dataset.vl = pos.length ? Math.min(...pos) : "○";
+    prev = elegido.get(i).t;
+  }
+}
 function cerrarAcordePop() { $$(".acordepop,.acordepop-bg").forEach(e => e.remove()); }
 function mostrarAcordePop(nombre, ancla) {
   cerrarAcordePop();
-  const vs = voicingsAcorde(nombre);
+  const idx = ancla.dataset.vli != null ? +ancla.dataset.vli : -1;
+  const ant = _vlState && idx > 0 ? (_vlState.elegido.get(idx - 1) || {}).t || null : null;
+  const vs = ant ? voicingsOrdenados(nombre, ant) : voicingsAcorde(nombre);
   if (!vs.length) return;
   const movil = innerWidth <= 640;
   const bg = document.createElement("div"); bg.className = "acordepop-bg"; bg.onclick = cerrarAcordePop;
   const pop = document.createElement("div"); pop.className = "acordepop";
   const sz = movil ? 72 : 96;
-  pop.innerHTML = `<div class="aptop"><div class="apnombre">${C.esc(nombre)}</div><button class="apx" title="Cerrar">✕</button></div><div class="apvoicings">${vs.map(v => `<div class="apv">${diagSVG(nombre, v.t, sz)}<div class="apetiq">${C.esc(v.n)}</div></div>`).join("")}</div>`;
+  const elegidoActual = _vlState ? _vlState.elegido.get(idx) : null;
+  pop.innerHTML = `<div class="aptop"><div class="apnombre">${C.esc(nombre)}</div><button class="apx" title="Cerrar">✕</button></div><div class="apvoicings">${vs.map((v, vi) => `<div class="apv${elegidoActual && v.t.join() === elegidoActual.t.join() ? " apsel" : ""}" data-vi="${vi}">${diagSVG(nombre, v.t, sz)}<div class="apetiq">${C.esc(v.n)}</div></div>`).join("")}</div>`;
   document.body.append(bg, pop);
   pop.querySelector(".apx").onclick = cerrarAcordePop;
+  pop.querySelectorAll(".apv").forEach(d => d.onclick = () => {
+    if (!_vlState || idx < 0) return;
+    const vi = +d.dataset.vi;
+    _vlState.elegido.set(idx, vs[vi]);
+    vlRecalc(idx + 1);
+    cerrarAcordePop();
+  });
   if (movil) { pop.style.left = ""; pop.style.top = ""; return; }
   const r = ancla.getBoundingClientRect();
   let top = r.bottom + 8, left = r.left;
