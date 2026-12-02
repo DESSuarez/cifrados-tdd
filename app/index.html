@@ -393,7 +393,7 @@ label.lb small{font-weight:500;color:var(--muted)}
 .row .sp{flex:1}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:99px;background:var(--surface);color:var(--muted);font-weight:700;font-size:12px;white-space:nowrap;border:1px solid var(--line)}
-.chip.tono{font-family:var(--mono);font-weight:500;color:var(--fg)}
+.chip.tono,.chip.bpm{font-family:var(--mono);font-weight:500;color:var(--fg)}
 .chip.mio{background:var(--flame-soft);color:var(--flame);border-color:transparent}
 .chip.pista{background:var(--baby-soft);color:var(--baby-ink);border-color:transparent}
 .chip.vw{background:transparent;color:var(--muted);border-color:var(--line);font-size:11px}
@@ -466,7 +466,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .btn.badd{white-space:nowrap}
 .bandlink{color:var(--baby);font-weight:700;text-decoration:none}.bandlink:hover{text-decoration:underline}
 @media (max-width:640px){.buscador #q{flex-basis:100%}.buscador .btn{flex:1 1 0;min-width:0}
-.srow{flex-wrap:wrap;gap:4px 12px}.srow>div{flex:1 1 60%;min-width:0}.srow .chips{flex:0 1 auto;gap:4px}}
+.srow{flex-wrap:wrap;gap:4px 12px}.srow>div{flex:1 1 60%;min-width:0}.srow .chips{flex:0 1 auto;gap:4px}.srow .art.min small,.srow .chip.bpm,.srow .chip.vw,.srow .chip.est{display:none}}
 .letra-h{font:500 12px var(--mono);letter-spacing:.12em;color:var(--muted);padding:14px 4px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
 .songs{list-style:none;margin:0;padding:0}
 .srow{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg);border-radius:10px;margin:0 -6px;padding:12px;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
@@ -2109,7 +2109,7 @@ function abrirCmdK() {
   lista.addEventListener("click", e => { const a = e.target.closest(".cmdk-item"); if (a) { e.preventDefault(); cerrarCmdK(); location.hash = a.getAttribute("href"); } });
   bg.addEventListener("click", e => { if (e.target === bg) cerrarCmdK(); });
   buscar("");
-  requestAnimationFrame(() => inp.focus());
+  inp.focus();
 }
 function cerrarCmdK() { if (_cmdkEl) { _cmdkEl.remove(); _cmdkEl = null; } }
 const temaActual = () => ls.get("cifrados-tema-v", "auto");
@@ -2160,7 +2160,7 @@ function vLibreria() {
   const fila = c => {
     const mt = miTono(c.id), ne = totalEstrellas(c.id), nv = esSuper() ? viewsDe(c.id).reduce((s, v) => s + (v.aperturas || 0), 0) : 0;
     return `<li><a class="srow" href="${urlCan(c)}"><div><b>${esc(c.titulo)}</b><small>${artistasHTML(c, false) || "—"}${(c.etiquetas || []).length ? `<span class="etq"> · ${esc(c.etiquetas.join(", "))}</span>` : ""}</small></div><span class="chips">
-      ${chipPrivacidad(c)}${c.tono ? `<span class="chip tono">${esc(c.tono)}</span>` : ""}${mt ? `<span class="chip mio" title="Tu tono">★ ${esc(mt.tono)}</span>` : ""}${conPista.has(c.id) ? `<span class="chip pista">♫ pista</span>` : ""}${c.bpm ? `<span class="chip tono">${c.bpm} bpm</span>` : ""}${ne ? `<span class="chip est" title="${ne} estrella${ne > 1 ? "s" : ""}">⭐ ${ne}</span>` : ""}${nv ? `<span class="chip vw" title="${nv} aperturas">👁 ${nv}</span>` : ""}</span></a></li>`;
+      ${chipPrivacidad(c)}${c.tono ? `<span class="chip tono">${esc(c.tono)}</span>` : ""}${mt ? `<span class="chip mio" title="Tu tono">★ ${esc(mt.tono)}</span>` : ""}${conPista.has(c.id) ? `<span class="chip pista">♫ pista</span>` : ""}${c.bpm ? `<span class="chip bpm">${c.bpm} bpm</span>` : ""}${ne ? `<span class="chip est" title="${ne} estrella${ne > 1 ? "s" : ""}">⭐ ${ne}</span>` : ""}${nv ? `<span class="chip vw" title="${nv} aperturas">👁 ${nv}</span>` : ""}</span></a></li>`;
   };
   let filas = "";
   if (st.tab === "liturgicas" && !q) {
@@ -2934,6 +2934,7 @@ const DIAG_ACORDES = {
   "Cmaj9":[-1,3,0,0,0,0], "Gmaj9":[3,0,0,0,0,2],
   "Gadd9":[3,0,0,2,0,3],  "Aadd9":[-1,0,2,4,2,0],   "Fadd9":[-1,-1,3,2,1,3],
   "Am11": [-1,0,0,0,1,0], "Em11": [0,0,0,0,0,0],     "F#m11":[2,0,2,2,0,0],    "Bm11": [-1,2,0,2,3,0],
+  "D/F#": [-1,-1,4,2,3,2],  "G/B":  [-1,2,0,0,0,3],    "C/G":  [3,3,2,0,1,0],   "Em9":  [0,2,2,0,3,2],
   "F#m":  [2,2,4,4,2,2],  "C#m":  [-1,4,6,6,5,4],   "G#m":  [4,4,6,6,4,4],
   "Ebm":  [-1,-1,1,3,4,2],"Bbm":  [-1,1,3,3,2,1],   "Fm":   [1,1,3,3,2,1],
   "Bb":   [-1,1,3,3,3,1], "Eb":   [-1,-1,1,3,4,3],  "Ab":   [4,4,6,6,6,4],
@@ -2959,15 +2960,17 @@ const BARRE_Esus4 = [0,2,2,2,0,0];
 const BARRE_Asus4 = [-1,0,2,2,3,0];
 const BARRE_Emaj7 = [0,2,1,1,0,0];
 const BARRE_Amaj7 = [-1,0,2,1,2,0];
+const BARRE_D7 = [-1,-1,0,2,1,2];
+const BARRE_Dm7 = [-1,-1,0,2,1,1];
 function derivaDiagrama(nombre) {
   const m = /^([A-G][#b♯♭]?)(.*)$/.exec(nombre);
   if (!m) return null;
   const idx = C.notaIdx(m[1]), cal = m[2];
   if (idx < 0) return null;
   const menor = /^m(?!aj)/.test(cal);
-  const trasteE = idx === 0 ? 0 : idx;
+  const trasteE = ((idx - 4) % 12 + 12) % 12;
   const baseE = menor ? BARRE_Em : BARRE_E;
-  const trasteA = ((idx - 5) % 12 + 12) % 12;
+  const trasteA = ((idx - 9) % 12 + 12) % 12;
   const baseA = menor ? BARRE_Am : BARRE_A;
   if (cal === "" || cal === "m") {
     if (trasteE <= 4) return baseE.map(f => f < 0 ? -1 : f + trasteE);
@@ -2989,45 +2992,49 @@ function voicingsAcorde(nombre) {
   const vs = [], add = (t, n) => { if (t && !vs.some(v => v.t.join() === t.join())) vs.push({ t, n }); };
   if (DIAG_ACORDES[nombre]) add(DIAG_ACORDES[nombre], "Abierto");
   if (basico) {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add((menor ? BARRE_Em : BARRE_E).map(f => f < 0 ? -1 : f + tE), "Forma E");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add((menor ? BARRE_Am : BARRE_A).map(f => f < 0 ? -1 : f + tA), "Forma A");
-    const tC = ((idx - 8) % 12 + 12) % 12;
+    const tC = idx;
     if (tC > 0) add((menor ? BARRE_Cm : BARRE_C).map(f => f < 0 ? -1 : f + tC), "Forma C");
-    const tD = ((idx - 10) % 12 + 12) % 12;
+    const tD = ((idx - 2) % 12 + 12) % 12;
     if (tD > 0) add((menor ? BARRE_Dm : BARRE_D).map(f => f < 0 ? -1 : f + tD), "Forma D");
-    const tG = ((idx - 3) % 12 + 12) % 12;
+    const tG = ((idx - 7) % 12 + 12) % 12;
     if (tG > 0) add((menor ? BARRE_Gm : BARRE_G).map(f => f < 0 ? -1 : f + tG), "Forma G");
   } else if (cal === "7") {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add(BARRE_E7.map(f => f < 0 ? -1 : f + tE), "Forma E7");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add(BARRE_A7.map(f => f < 0 ? -1 : f + tA), "Forma A7");
+    const tD = ((idx - 2) % 12 + 12) % 12;
+    if (tD > 0) add(BARRE_D7.map(f => f < 0 ? -1 : f + tD), "Forma D7");
   } else if (cal === "m7") {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add(BARRE_Em7.map(f => f < 0 ? -1 : f + tE), "Forma Em7");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add(BARRE_Am7.map(f => f < 0 ? -1 : f + tA), "Forma Am7");
+    const tD = ((idx - 2) % 12 + 12) % 12;
+    if (tD > 0) add(BARRE_Dm7.map(f => f < 0 ? -1 : f + tD), "Forma Dm7");
   } else if (cal === "sus2") {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add(BARRE_Esus2.map(f => f < 0 ? -1 : f + tE), "Forma Esus2");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add(BARRE_Asus2.map(f => f < 0 ? -1 : f + tA), "Forma Asus2");
   } else if (cal === "sus4") {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add(BARRE_Esus4.map(f => f < 0 ? -1 : f + tE), "Forma Esus4");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add(BARRE_Asus4.map(f => f < 0 ? -1 : f + tA), "Forma Asus4");
   } else if (cal === "maj7") {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add(BARRE_Emaj7.map(f => f < 0 ? -1 : f + tE), "Forma Emaj7");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add(BARRE_Amaj7.map(f => f < 0 ? -1 : f + tA), "Forma Amaj7");
   } else {
-    const tE = idx === 0 ? 0 : idx;
+    const tE = ((idx - 4) % 12 + 12) % 12;
     add((menor ? BARRE_Em : BARRE_E).map(f => f < 0 ? -1 : f + tE), menor ? "Raíz Em" : "Raíz E");
-    const tA = ((idx - 5) % 12 + 12) % 12;
+    const tA = ((idx - 9) % 12 + 12) % 12;
     if (tA > 0) add((menor ? BARRE_Am : BARRE_A).map(f => f < 0 ? -1 : f + tA), menor ? "Raíz Am" : "Raíz A");
   }
   if (vs.length === 0) { const d = obtDiagrama(nombre); if (d) add(d, "Básico"); }
