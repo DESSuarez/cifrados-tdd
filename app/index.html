@@ -2362,7 +2362,7 @@ function vCancion(p) {
     main,
     after() {
       if (_vw.cid !== c.id) registrarView(c.id);
-      {
+      if (esGuitarrista()) {
         const cuerpo = $("#cuerpo");
         if (cuerpo) {
           vlInit(cuerpo);
