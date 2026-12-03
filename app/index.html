@@ -2609,7 +2609,8 @@ function deslizar(el, fn) {
   // trackpad: two-finger horizontal swipe genera wheel events
   let wdx = 0, wTimer = 0, wBusy = false;
   el.addEventListener("wheel", e => {
-    if (wBusy || noAnim()) return;
+    if (noAnim()) return;
+    if (wBusy) { wdx = 0; return; }
     if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.2) { wdx = 0; return; }
     wdx += e.deltaX;
     clearTimeout(wTimer);
@@ -2618,7 +2619,7 @@ function deslizar(el, fn) {
       const d = wdx > 0 ? 1 : -1; wdx = 0; wBusy = true;
       _scrollPos[location.hash] = window.scrollY;
       fn(d, false);
-      setTimeout(() => { wBusy = false; }, 400);
+      setTimeout(() => { wBusy = false; }, 800);
     }
   }, { passive: true });
 }
