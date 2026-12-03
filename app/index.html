@@ -1320,18 +1320,20 @@ html[data-vista="minimal"][data-ruta="cancion"] #cuerpo{margin-top:18px}
 .cmdk-pie kbd{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:inherit}
 @media (max-width:640px){.cmdk-pie{display:none}}
 /* Splash */
-#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 45%,#1a0d08 0%,#0a0a09 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s ease}
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse 60% 50% at 50% 42%,#1c0e06 0%,#0a0a09 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s ease;perspective:600px}
 #splash.fuera{opacity:0;pointer-events:none}
-#splash svg{width:120px;height:120px;filter:drop-shadow(0 0 24px rgba(255,61,26,.4)) drop-shadow(0 0 60px rgba(255,61,26,.15));animation:splashIn .5s ease-out both,splashPulse 1.6s .6s ease-in-out infinite}
-#splash b{font:900 32px var(--display);background:linear-gradient(135deg,#FF3D1A 0%,#F2B33D 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.02em;filter:drop-shadow(0 2px 8px rgba(255,61,26,.3));animation:splashIn .5s .15s ease-out both}
-#splash small{font:500 13px var(--body);color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase;animation:splashIn .5s .25s ease-out both}
-@keyframes splashIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes splashPulse{0%,100%{opacity:.85;filter:drop-shadow(0 0 24px rgba(255,61,26,.4)) drop-shadow(0 0 60px rgba(255,61,26,.15))}50%{opacity:1;filter:drop-shadow(0 0 32px rgba(255,61,26,.55)) drop-shadow(0 0 80px rgba(255,61,26,.2))}}
+#splash svg{width:130px;height:130px;transform:rotateX(8deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(255,61,26,.45)) drop-shadow(0 0 80px rgba(255,61,26,.15));animation:splashIn .5s ease-out both,splashPulse 1.8s .6s ease-in-out infinite}
+#splash .reflejo{width:100px;height:40px;margin-top:-8px;background:radial-gradient(ellipse at 50% 0%,rgba(255,61,26,.18) 0%,transparent 70%);filter:blur(6px);animation:splashIn .5s .1s ease-out both}
+#splash b{font:900 34px var(--display);background:linear-gradient(160deg,#FF5733 0%,#FF3D1A 40%,#F2B33D 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.02em;filter:drop-shadow(0 3px 10px rgba(255,61,26,.35));animation:splashIn .5s .15s ease-out both}
+#splash small{font:500 12px var(--body);color:rgba(255,255,255,.35);letter-spacing:.12em;text-transform:uppercase;animation:splashIn .5s .25s ease-out both}
+@keyframes splashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes splashPulse{0%,100%{transform:rotateX(8deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 28px rgba(255,61,26,.45)) drop-shadow(0 0 80px rgba(255,61,26,.15))}50%{transform:rotateX(8deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 36px rgba(255,61,26,.6)) drop-shadow(0 0 100px rgba(255,61,26,.22))}}
 </style>
 </head>
 <body data-area="musica">
 <div id="splash">
-  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF3D1A"/><stop offset="100%" stop-color="#F2B33D"/></linearGradient></defs><rect width="512" height="512" fill="none"/><g fill="none" stroke="url(#sg)" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="300" cy="84" rx="54" ry="30" stroke-width="26" transform="rotate(-8 300 84)"/><path d="M196 196C198 260 200 320 202 372" stroke-width="30"/><path d="M356 168C357 230 358 290 360 344" stroke-width="30"/><path d="M190 200C250 186 300 174 362 160" stroke-width="44"/></g><g fill="url(#sg)"><ellipse cx="160" cy="384" rx="56" ry="40" transform="rotate(-22 160 384)"/><ellipse cx="320" cy="356" rx="56" ry="40" transform="rotate(-22 320 356)"/></g></svg>
+  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sg" x1="0" y1="0" x2=".8" y2="1"><stop offset="0%" stop-color="#FF5733"/><stop offset="45%" stop-color="#FF3D1A"/><stop offset="100%" stop-color="#F2B33D"/></linearGradient><linearGradient id="sh" x1=".3" y1="0" x2=".7" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,.35)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><rect width="512" height="512" fill="none"/><g fill="none" stroke="url(#sg)" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="300" cy="84" rx="54" ry="30" stroke-width="26" transform="rotate(-8 300 84)"/><path d="M196 196C198 260 200 320 202 372" stroke-width="30"/><path d="M356 168C357 230 358 290 360 344" stroke-width="30"/><path d="M190 200C250 186 300 174 362 160" stroke-width="44"/></g><g fill="url(#sg)"><ellipse cx="160" cy="384" rx="56" ry="40" transform="rotate(-22 160 384)"/><ellipse cx="320" cy="356" rx="56" ry="40" transform="rotate(-22 320 356)"/></g><g fill="none" stroke="url(#sh)" stroke-linecap="round" stroke-linejoin="round" opacity=".5"><ellipse cx="300" cy="84" rx="54" ry="30" stroke-width="10" transform="rotate(-8 300 84)"/><path d="M190 200C250 186 300 174 362 160" stroke-width="16"/></g></svg>
+  <div class="reflejo"></div>
   <b>CifraDios</b>
   <small>Tiempo de Dios</small>
 </div>
