@@ -647,9 +647,9 @@ button.csvoz{cursor:pointer}
 .acordepop .apvoicings{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .acordepop .apv{text-align:center;flex:0 0 auto}
 .acordepop .apv .apetiq{font:600 12px var(--mono);color:var(--muted);margin-top:4px}
-.ck.guitarrista{cursor:pointer;display:inline-block;text-decoration-style:dotted;text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--acorde) 40%,transparent)}
+.ck.guitarrista{cursor:pointer;display:inline-block;position:relative;text-decoration-style:dotted;text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--acorde) 40%,transparent)}
 .ck.guitarrista:active{opacity:.6}
-.ck.guitarrista[data-vl]::before{content:attr(data-vl);display:block;font:500 8px/1 var(--mono);color:var(--muted);letter-spacing:.04em;margin-bottom:1px;opacity:.7}
+.ck.guitarrista[data-vl]::before{content:attr(data-vl);position:absolute;bottom:100%;left:0;font:500 8px/1 var(--mono);color:var(--muted);letter-spacing:.04em;opacity:.7;pointer-events:none}
 .apv{cursor:pointer;border-radius:8px;padding:4px;border:2px solid transparent}
 .apv:hover{background:color-mix(in srgb,var(--acorde) 8%,transparent)}
 .apv.apsel{border-color:var(--acorde);background:color-mix(in srgb,var(--acorde) 6%,transparent)}
@@ -1319,9 +1319,23 @@ html[data-vista="minimal"][data-ruta="cancion"] #cuerpo{margin-top:18px}
 .cmdk-pie{display:flex;gap:12px;padding:8px 16px;border-top:1px solid var(--line);font:500 11.5px var(--mono);color:var(--muted)}
 .cmdk-pie kbd{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:inherit}
 @media (max-width:640px){.cmdk-pie{display:none}}
+/* Splash */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--band);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s ease}
+#splash.fuera{opacity:0;pointer-events:none}
+#splash svg{width:72px;height:72px;animation:splashIn .5s ease-out both}
+#splash b{font:900 28px var(--display);color:#fff;letter-spacing:-.02em;animation:splashIn .5s .15s ease-out both}
+#splash small{font:500 13px var(--body);color:var(--muted);animation:splashIn .5s .25s ease-out both}
+@keyframes splashIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes splashPulse{0%,100%{opacity:.85}50%{opacity:1}}
+#splash svg{animation:splashIn .5s ease-out both,splashPulse 1.6s .6s ease-in-out infinite}
 </style>
 </head>
 <body data-area="musica">
+<div id="splash">
+  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" fill="none"/><g fill="none" stroke="#FF3D1A" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="300" cy="84" rx="54" ry="30" stroke-width="26" transform="rotate(-8 300 84)"/><path d="M196 196C198 260 200 320 202 372" stroke-width="30"/><path d="M356 168C357 230 358 290 360 344" stroke-width="30"/><path d="M190 200C250 186 300 174 362 160" stroke-width="44"/></g><g fill="#FF3D1A"><ellipse cx="160" cy="384" rx="56" ry="40" transform="rotate(-22 160 384)"/><ellipse cx="320" cy="356" rx="56" ry="40" transform="rotate(-22 320 356)"/></g></svg>
+  <b>CifraDios</b>
+  <small>Tiempo de Dios</small>
+</div>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.publico.js?v=82"></script>
@@ -5148,7 +5162,7 @@ function enlazarLogin() {
 // ================= Arranque =================
 (async function () {
   aplicarEstilo();
-  $("#app").innerHTML = `<div class="login"><p style="color:#fff;font-family:var(--mono)">Cargando…</p></div>`;
+  const _splashT0 = Date.now();
   // ¿Llegó por una liga de correo? (#access_token=…&type=invite|recovery|signup, o #error=…)
   const h0 = window.HASH0 || "", tipo = (/type=(invite|recovery|signup|magiclink)/.exec(h0) || [])[1];
   if (tipo === "invite" || tipo === "recovery") st.ponerClave = tipo;
@@ -5165,6 +5179,8 @@ function enlazarLogin() {
     delete st.estilo.nashville; delete st.estilo.latina;
   }
   render();
+  const _splashEl = $("#splash");
+  if (_splashEl) { const espera = Math.max(0, 1000 - (Date.now() - _splashT0)); setTimeout(() => { _splashEl.classList.add("fuera"); setTimeout(() => _splashEl.remove(), 500); }, espera); }
   D.alEstado(() => { if (D.modo !== "local" && yo() && miPerfil() && $(".login") && !escribiendo()) render(); });
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     // cuando se instala una versión nueva de la app, se recarga sola (salvo si alguien está editando)
