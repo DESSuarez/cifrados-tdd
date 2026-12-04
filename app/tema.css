@@ -68,14 +68,14 @@ img.av,.pcover.conimg,.escena .foto{filter:grayscale(1) contrast(1.08)}
 h1,.t-pantalla{font-family:var(--display);font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(36px,4.4vw,72px);line-height:.92;letter-spacing:-.005em;margin:0;text-wrap:balance}
 h1 em,.t-pantalla em,.t-seccion em{font-style:normal;color:var(--flame)}
 /* Título de sección o tarjeta */
-.t-seccion,.caja h3,.dlg h2,.setcard h3,.sena h3,.qtit,.perfilcab h2,.empty strong{font-family:var(--display);font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:clamp(22px,2vw,32px);line-height:1;letter-spacing:0}
+.t-seccion,.caja h3:not(.csn),.dlg h2,.setcard h3,.sena h3,.qtit,.perfilcab h2,.empty strong{font-family:var(--display);font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:clamp(22px,2vw,32px);line-height:1;letter-spacing:0}
 /* Cifras grandes */
 .kpi,.statcard b{font-family:var(--display);font-weight:900;font-stretch:62%;font-size:clamp(40px,5vw,96px);line-height:.85;font-variant-numeric:tabular-nums}
 /* Eyebrow: encima de los títulos, con su raya */
 .eyebrow,.areatag{display:inline-flex;align-items:center;gap:12px;font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--flame)}
 .eyebrow::before,.areatag::before{content:"";flex:none;width:32px;height:2px;background:currentColor}
 /* Etiquetas de campo y encabezados de tabla */
-.etiqueta,label.lb,.pcampo>b,.mcampo>b{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.etiqueta,label.lb,div.lb,.pcampo>b,.mcampo>b{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .th,.statstbl th,.vpth{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
 /* Datos, fechas y códigos */
 .dato{font:400 13px var(--mono);font-variant-numeric:tabular-nums}
