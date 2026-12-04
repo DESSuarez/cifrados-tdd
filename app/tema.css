@@ -61,7 +61,7 @@ body{font:400 15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--flame);outline-offset:4px}
 ::selection{background:var(--flame);color:#fff}
 /* Fotos en blanco y negro (los logos conservan su color) */
-img.av,.pcover,.escena .foto{filter:grayscale(1) contrast(1.08)}
+img.av,.pcover.conimg,.escena .foto{filter:grayscale(1) contrast(1.08)}
 
 /* ── Tipografía ── */
 /* Título de pantalla */

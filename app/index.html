@@ -107,12 +107,11 @@ img.av{object-fit:cover;background:var(--surface)}
 /* Carta de presentación (como el perfil de la Bitácora) */
 .pcarta{border:1px solid var(--linea);border-radius:16px;overflow:hidden}
 .pcover{height:170px;position:relative;background-size:cover;background-repeat:no-repeat}
-.pcover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.18));pointer-events:none}
-.pcover.conimg::after{background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 45%,rgba(0,0,0,.25))}
-.pcover.ajustando{cursor:grab;touch-action:none;box-shadow:inset 0 0 0 3px var(--baby)}
+.pcover.conimg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.22);pointer-events:none}
+.pcover.ajustando{cursor:grab;touch-action:none;box-shadow:inset 0 0 0 3px #fff}
 .pcover.ajustando:active{cursor:grabbing}
 .pcoveracts{position:absolute;left:16px;top:14px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
-.pcoverbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:0;background:rgba(27,28,26,.55);color:#fff;font:700 13px var(--body);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pcoverbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:0;background:rgba(27,28,26,.55);color:#fff;font:600 13px var(--body);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .pcoverbtn:hover{background:rgba(27,28,26,.8)}
 .pcoverbtn.ok{background:#fff;color:#1B1C1A}
 .pcoverhint{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:99px;background:rgba(27,28,26,.55);color:#fff;font-size:13px;font-weight:700}
@@ -127,7 +126,7 @@ img.av{object-fit:cover;background:var(--surface)}
 .pcarta .u{font-family:var(--mono);font-size:14px;color:var(--tenue)}
 .pcarta .prol{font-weight:800;font-size:15px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
-.pchips .chip{text-decoration:none;font-weight:800}
+.pchips .chip{text-decoration:none;font-weight:600}
 .pcarta .mail{font-family:var(--mono);font-size:13px;color:var(--tenue)}
 .pcarta .pbio{padding:22px 28px 4px}
 .pcarta .pbio h3{margin:0 0 6px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);font-weight:500}
@@ -1470,9 +1469,9 @@ function cartaPerfil(p, op = {}) {
   const ms = D.lista("cif_miembros").filter(x => x.persona_id === p.id).map(x => ({ x, m: D.uno("cif_ministerios", x.ministerio_id) })).filter(o => o.m)
     .sort((a, b) => a.m.nombre.localeCompare(b.m.nombre));
   const m0 = ms.length ? ms[0].m : null;
-  const c1 = (m0 && m0.color_primario) || "#FF3D1A", c0 = (m0 && m0.color_oscuro) || "#1B1C1A", c2 = (m0 && m0.color_secundario) || "#98D5E0";
+  const c0 = (m0 && m0.color_oscuro) || "#1B1C1A";
   const por = portadaSrc(p.portada), y = portadaY(p.portada);
-  const fondo = por ? `background-image:url('${esc(por)}');background-position:center ${y}%` : `background:linear-gradient(120deg,${esc(c1)} 0%,${esc(c0)} 62%,${esc(c2)} 130%)`;
+  const fondo = por ? `background-image:url('${esc(por)}');background-position:center ${y}%` : `background:${esc(c0)}`;
   const rol = p.superadmin ? "Desarrollador web" : ms.some(o => o.x.rol === "admin") ? "Admin de ministerio" : p.artista ? "Dirige o canta" : "Músico";
   return `<section class="pcarta">
     <div class="pcover${por ? " conimg" : ""}" id="pcover" style="${fondo}">
