@@ -170,16 +170,16 @@ Deno.serve(async (req) => {
 });
 
 function plantilla(titulo: string, texto: string, boton: string, liga: string, conLogo = false) {
-  return `<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#F4F7F7;font-family:Arial,Helvetica,sans-serif;color:#1B1C1A">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F7F7;padding:32px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #DDE5E5">
-<tr><td style="background:#1B1C1A;padding:28px 32px 24px;border-bottom:6px solid #FF3D1A">
-<img src="${conLogo ? "cid:logo" : APP + "/correo-logo.png"}" width="48" height="48" alt="CifraDios" style="display:block;border-radius:10px;margin-bottom:14px">
-<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A3ADAC;font-weight:bold">Tiempo de Dios · CifraDios</div>
-<div style="font-size:24px;line-height:1.2;font-weight:900;color:#FFFFFF;margin-top:6px">${esc(titulo)}</div></td></tr>
+  return `<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#FEF9ED;font-family:Arial,Helvetica,sans-serif;color:#1B1C1A">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FEF9ED;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FEF9ED;border-radius:16px;overflow:hidden;border:1px solid #DAD6CB">
+<tr><td style="background:#1B1C1A;padding:32px 32px 30px">
+<img src="${conLogo ? "cid:logo" : APP + "/correo-logo.png"}" width="48" height="48" alt="CifraDios" style="display:block;border-radius:10px;margin-bottom:22px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="32" height="2" bgcolor="#FF3D1A" style="font-size:0;line-height:0">&nbsp;</td><td style="padding-left:12px;font-family:'IBM Plex Mono','Courier New',Courier,monospace;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#FF3D1A">Tiempo de Dios · CifraDios</td></tr></table>
+<div style="font-family:'Arial Narrow','Helvetica Neue',Arial,sans-serif;font-stretch:condensed;font-size:36px;line-height:1;font-weight:900;text-transform:uppercase;color:#FFFFFF;margin-top:14px">${esc(titulo)}</div></td></tr>
 <tr><td style="padding:28px 32px 8px;font-size:15px;line-height:1.6"><p style="margin:0">${texto}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#FF3D1A;border-radius:10px">
-<a href="${liga}" style="display:inline-block;padding:14px 26px;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none">${esc(boton)}</a></td></tr></table></td></tr>
-<tr><td style="padding:16px 32px 24px;border-top:1px solid #DDE5E5;font-size:12px;color:#5E6766">CifraDios · Tiempo de Dios · <a href="${APP}" style="color:#5E6766">${APP.replace("https://", "")}</a></td></tr>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#FF3D1A;border-radius:999px">
+<a href="${liga}" style="display:inline-block;padding:15px 28px;color:#FFFFFF;font-weight:600;font-size:15px;text-decoration:none">${esc(boton)}</a></td></tr></table></td></tr>
+<tr><td style="padding:16px 32px 24px;border-top:1px solid #DAD6CB;font-family:'IBM Plex Mono','Courier New',Courier,monospace;font-size:11px;color:#6D6C66">CifraDios · Tiempo de Dios · <a href="${APP}" style="color:#6D6C66">${APP.replace("https://", "")}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
