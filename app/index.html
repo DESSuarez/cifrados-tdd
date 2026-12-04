@@ -381,15 +381,17 @@ label.lb small{font-size:13px;color:var(--tenue)}
 .estbtn{background:none;border:1px solid var(--linea);border-radius:99px;height:32px;padding:0 12px;font-size:13px;cursor:pointer;color:var(--tenue);display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
 .estbtn.on{border-color:var(--sol);color:var(--sol-ink)}
 .estbtn:hover{border-color:var(--sol);color:var(--sol-ink)}
-.statsresumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:8px}
-.statcard{border:1px solid var(--linea);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.statsresumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 clamp(16px,3vw,40px);margin-bottom:8px}
+.statcard{border-top:1px solid var(--linea);padding:20px 0 24px;display:flex;flex-direction:column;gap:14px}
 .statcard b{display:block}
 .statcard small{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
 .statstbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 .statstbl th{text-align:left;padding:10px;border-bottom:1px solid var(--linea);white-space:nowrap}
 .statstbl td{padding:14px 10px;border-bottom:1px solid var(--linea);vertical-align:middle}
 .statstbl a{color:inherit;text-decoration:none;font-weight:600}
-.statstbl a:hover{text-decoration:underline}
+.statstbl :is(th,td):first-child{color:var(--tenue);padding-left:0}
+.statstbl :is(th,td):nth-child(n+4){text-align:right}
+.statstbl td:first-child,.statstbl td:nth-child(n+4){font:400 13px var(--mono);font-variant-numeric:tabular-nums}
 .statstbl tr:hover td{background:var(--surface)}
 .statstblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 calc(-1 * var(--m));padding:0 var(--m)}
 @media(max-width:600px){.statstbl{font-size:12px}.statstbl th,.statstbl td{padding:6px 5px}}
@@ -4260,6 +4262,15 @@ async function borrarDelBanco(id) {
   } catch (e) { toast("No se pudo borrar: " + (e.message || e)); }
 }
 // ---------- Dashboard de estadísticas (solo admin) ----------
+/** Las cifras grandes cuentan de 0 a su valor en ~1.2 s. Sin JS o con «reducir movimiento» ya están escritas con su valor final. */
+function contarCifras() {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  $$("[data-kpi]").forEach(b => {
+    const fin = +b.dataset.kpi, tiempo = "kpiTiempo" in b.dataset, t0 = performance.now();
+    const paso = ahora => { const p = Math.min(1, (ahora - t0) / 1200), v = Math.round(fin * (1 - Math.pow(1 - p, 3))); b.textContent = tiempo ? fmtTiempo(v) : v; if (p < 1 && b.isConnected) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  });
+}
 function vStats() {
   if (!esSuper()) return { band: bandHTML({ titulo: "Sin permiso" }), main: `<p>Solo el administrador puede ver las estadísticas.</p>` };
   const ahora = Date.now(), semana = 7 * 24 * 3600 * 1000, mes = 30 * 24 * 3600 * 1000;
@@ -4292,10 +4303,10 @@ function vStats() {
   const main = `
     <div class="statsdash">
       <div class="statsresumen">
-        <div class="statcard"><b>${filas.length}</b><small>Canciones abiertas</small></div>
-        <div class="statcard"><b>${totAp}</b><small>Aperturas totales</small></div>
-        <div class="statcard"><b>${fmtTiempo(totSeg)}</b><small>Tiempo total</small></div>
-        <div class="statcard"><b>${totPers}</b><small>Personas</small></div>
+        <div class="statcard"><b data-kpi="${filas.length}">${filas.length}</b><small>Canciones abiertas</small></div>
+        <div class="statcard"><b data-kpi="${totAp}">${totAp}</b><small>Aperturas totales</small></div>
+        <div class="statcard"><b data-kpi="${totSeg}" data-kpi-tiempo>${fmtTiempo(totSeg)}</b><small>Tiempo total</small></div>
+        <div class="statcard"><b data-kpi="${totPers}">${totPers}</b><small>Personas</small></div>
       </div>
       <div class="filtros" style="margin:12px 0">
         <button class="tchip ${filtro === "todo" ? "on" : ""}" data-sf="todo">Todo el tiempo</button>
@@ -4311,6 +4322,7 @@ function vStats() {
     main,
     after() {
       $$("[data-sf]").forEach(b => b.onclick = () => { st.statsFiltro = b.dataset.sf; render(); });
+      if ($("main").classList.contains("estrena")) contarCifras();
     }
   };
 }
