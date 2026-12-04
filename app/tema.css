@@ -1,0 +1,91 @@
+/* Línea visual de Tiempo de Dios (rediseño del 2026-12-03) adaptada a CifraDios.
+   Aquí viven los tokens, las superficies y la tipografía; los componentes siguen en index.html. */
+
+:root{
+  /* Paleta del manual. Flame es el único acento */
+  --night:#1B1C1A; --flame:#FF3D1A;
+  --crema:#FEF9ED; /* único color fuera del manual, pendiente de aprobación */
+  /* Solo para datos: estados, etiquetas, gráficas y secciones de la canción. Nunca en botones ni títulos */
+  --baby:#98D5E0; --sea:#457A7F; --sol:#F2B33D; --lav:#7E5BD0; --rosa:#D9558E;
+
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --m:clamp(16px,3vw,40px);       /* margen lateral */
+  --aire:clamp(40px,6vw,96px);    /* aire entre bloques grandes */
+
+  --display:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+
+  --area:var(--flame); --area-ink:var(--flame); --area-soft:var(--flame-soft); --on-area:#FFFFFF;
+  --acorde:var(--flame); --tam:20px; --inter:1.35;
+}
+
+/* ── Superficies: cada una define su texto secundario (--tenue) y sus líneas (--linea) ── */
+:root,.crema{
+  --bg:var(--crema); --fg:var(--night);
+  --tenue:rgba(27,28,26,.64); --linea:rgba(27,28,26,.16);
+  --surface:#F5F0E5; /* Night al 4 % sobre crema: fondo muy leve para hover */
+  --ok:#457A7F; --error:#B23A70;
+  --sea-text:#3A6A6F; --baby-ink:#2B7B8A; --baby-soft:#E3F3F6; --flame-soft:#FFE7E1; --sea-soft:#E2EEEF;
+  --sol-ink:#8A5A00; --sol-soft:#FDF1D8;
+  --lav-ink:#5E3FAE; --lav-soft:#EEE8FA; --rosa-ink:#B23A70; --rosa-soft:#FBE6EF;
+  color-scheme:light;
+}
+/* Noche, y lo que siempre va en Night: navegación, encabezado, paneles flotantes, modales y avisos */
+.noche,:root[data-theme="dark"],
+.side,.band,.barramovil,dialog,.temamenu,.cmdk,.acordepop,.toast,.cargapill{
+  --bg:var(--night); --fg:#FFFFFF;
+  --tenue:rgba(255,255,255,.68); --linea:rgba(255,255,255,.18);
+  --surface:#262725; /* blanco al 5 % sobre Night */
+  --ok:#8CC3C8; --error:#F08BB7;
+  --sea-text:#8CC3C8; --baby-ink:#98D5E0; --baby-soft:#203033; --flame-soft:#3A2019; --sea-soft:#1F3133;
+  --sol-ink:#F2B33D; --sol-soft:#352B17;
+  --lav-ink:#B9A3EE; --lav-soft:#2A2440; --rosa-ink:#F08BB7; --rosa-soft:#3A1F2B;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:var(--night); --fg:#FFFFFF;
+  --tenue:rgba(255,255,255,.68); --linea:rgba(255,255,255,.18);
+  --surface:#262725;
+  --ok:#8CC3C8; --error:#F08BB7;
+  --sea-text:#8CC3C8; --baby-ink:#98D5E0; --baby-soft:#203033; --flame-soft:#3A2019; --sea-soft:#1F3133;
+  --sol-ink:#F2B33D; --sol-soft:#352B17;
+  --lav-ink:#B9A3EE; --lav-soft:#2A2440; --rosa-ink:#F08BB7; --rosa-soft:#3A1F2B;
+  color-scheme:dark;
+}}
+.noche{background:var(--night);color:#fff}
+.crema{background:var(--crema);color:var(--night)}
+
+/* ── Base ── */
+body{font:400 15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--flame);outline-offset:4px}
+::selection{background:var(--flame);color:#fff}
+/* Fotos en blanco y negro (los logos conservan su color) */
+img.av,.pcover,.escena .foto{filter:grayscale(1) contrast(1.08)}
+
+/* ── Tipografía ── */
+/* Título de pantalla */
+h1,.t-pantalla{font-family:var(--display);font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(36px,4.4vw,72px);line-height:.92;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h1 em,.t-pantalla em,.t-seccion em{font-style:normal;color:var(--flame)}
+/* Título de sección o tarjeta */
+.t-seccion,.caja h3,.dlg h2,.setcard h3,.sena h3,.qtit,.perfilcab h2,.empty strong{font-family:var(--display);font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:clamp(22px,2vw,32px);line-height:1;letter-spacing:0}
+/* Cifras grandes */
+.kpi,.statcard b{font-family:var(--display);font-weight:900;font-stretch:62%;font-size:clamp(40px,5vw,96px);line-height:.85;font-variant-numeric:tabular-nums}
+/* Eyebrow: encima de los títulos, con su raya */
+.eyebrow,.areatag{display:inline-flex;align-items:center;gap:12px;font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--flame)}
+.eyebrow::before,.areatag::before{content:"";flex:none;width:32px;height:2px;background:currentColor}
+/* Etiquetas de campo y encabezados de tabla */
+.etq,label.lb,.pcampo>b,.mcampo>b{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.th,.statstbl th,.vpth{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+/* Datos, fechas y códigos */
+.dato{font:400 13px var(--mono);font-variant-numeric:tabular-nums}
+/* Enlace de texto: el subrayado crece desde la izquierda */
+:is(main,dialog) a:not([class]){color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat,linear-gradient(var(--linea),var(--linea)) 0 100%/100% 1px no-repeat;transition:background-size .35s var(--ease)}
+:is(main,dialog) a:not([class]):hover{background-size:100% 1px,100% 1px}
+
+/* ── Movimiento: corto y suave; con «reducir movimiento» todo se ve completo y quieto ── */
+@keyframes entra{from{opacity:0;transform:translateY(20px)}}
+@keyframes entra-panel{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

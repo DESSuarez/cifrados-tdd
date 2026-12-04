@@ -1,6 +1,6 @@
 # CLAUDE.md · Cifrados Tiempo de Dios
 
-Todo en español: interfaz, textos, commits y comentarios. Hermana de la Bitácora TDD (`../bitacora-tdd`): **mismo diseño, colores y tipografías** (Night, Flame, Baby blue, Deep sea green, Sol, Lavanda, Rosa; Archivo e IBM Plex Mono). No inventes colores.
+Todo en español: interfaz, textos, commits y comentarios. **Línea visual de Tiempo de Dios** (la de tiempodedios.mx, rediseño del 3 de diciembre de 2026), con sus tokens en `app/tema.css`: Night y crema (`#FEF9ED`) que se alternan y Flame como único acento; Baby blue, Deep sea green, Sol, Lavanda y Rosa solo para datos (estados, etiquetas, secciones de la canción); Archivo (condensada y en mayúsculas en los títulos) e IBM Plex Mono. Sin degradados; sombra solo en paneles flotantes. No inventes colores. El rediseño avanza en la rama `linea-visual` (pasos en la bitácora del manual): no se sube a `main` hasta que Diego lo apruebe.
 
 **Manual:** `docs/MANUAL.md`. Actualízalo con cada cambio (sección + entrada en la bitácora). El análisis de SongbookPro está en `docs/ANALISIS-SONGBOOKPRO.md`.
 

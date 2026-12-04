@@ -227,7 +227,7 @@
     ["🎵", "Pistas con cambio de tono", "Sube o baja el tono de la pista para que suene como tu voz."],
     ["✏️", "Importa lo que ya tienes", "ChordPro, SongbookPro o pega «acordes arriba» y se arma solo."],
     ["👁️", "Vista minimalista", "Solo los acordes y la letra, sin distracciones. Cada quien la elige."],
-    ["🌙", "Modo oscuro", "Día, noche, retro y automático. Se ve bien en cualquier luz."],
+    ["🌙", "Modo oscuro", "Día, noche y automático. Se ve bien en cualquier luz."],
   ];
 
   function tarjetaPlan(p) {
