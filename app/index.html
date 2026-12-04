@@ -445,8 +445,13 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .buscador #q{flex:1 1 280px}
 .buscador .btn{flex:0 0 132px;justify-content:center;padding-inline:10px}
 .brow{cursor:default}
+.brow:hover{background:none}
 .brow .chips{align-items:center}
+.brow .chip.pista{background:var(--sea-soft);color:var(--sea-text)}
 .btn.badd{white-space:nowrap}
+.btn.bdel{width:32px;padding:0;flex:none}
+/* celular: título y artista a todo lo ancho; tono y acciones en su propio renglón */
+@media (max-width:640px){.srow.brow>div{flex-basis:100%}.srow.brow .chips{justify-content:flex-start}}
 .bandlink{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px}.bandlink:hover{color:var(--flame)}
 @media (max-width:640px){.buscador #q{flex-basis:100%}.buscador .btn{flex:1 1 0;min-width:0}
 .srow{flex-wrap:wrap;gap:4px 12px}.srow>div{flex:1 1 60%;min-width:0}.srow .chips{flex:0 1 auto;gap:4px}.srow .art.min small,.srow .chip.bpm,.srow .chip.vw,.srow .chip.est{display:none}}
@@ -4338,8 +4343,8 @@ function vBanco() {
         <select class="fsel ${banco.fTono ? "on" : ""}" id="bfton" aria-label="Tono"><option value="">Cualquier tono</option>${tonos.map(t => `<option ${t === banco.fTono ? "selected" : ""}>${t}</option>`).join("")}</select>
         ${mins.length > 1 ? `<select class="fsel ${banco.fMin ? "on" : ""}" id="bfmin" aria-label="Subida por"><option value="">Subida por cualquiera</option>${mins.map(x => `<option ${x === banco.fMin ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}
         <button class="tchip ${banco.faltan ? "on" : ""}" id="bffalt">Solo las que no tengo</button>
-        ${etqs.map(t => `<button class="tchip ${banco.fTags.includes(t) ? "on" : ""}" data-btag="${esc(t)}" style="--c:var(--sea)">#${esc(t)}</button>`).join("")}
-        ${hayFiltro ? `<button class="tchip" id="bflimpia" style="--c:var(--tenue)">✕ Quitar filtros</button>` : ""}
+        ${etqs.map(t => `<button class="tchip ${banco.fTags.includes(t) ? "on" : ""}" data-btag="${esc(t)}">#${esc(t)}</button>`).join("")}
+        ${hayFiltro ? `<button class="tchip" id="bflimpia">✕ Quitar filtros</button>` : ""}
       </div>
       <p class="status" id="bestado" style="margin:0">${banco.cargando ? "Buscando…" : banco.error ? "" : `${res.length} de ${enTab.length}${todo.length >= 1000 ? "+" : ""} canciones${banco.q ? " para «" + esc(banco.q) + "»" : ""} · ${res.length - faltan.length} ya están en tu librería`}${!puede && m ? " · Solo músicos y admins de " + esc(m.nombre) + " pueden añadir" : ""}</p>
       ${banco.error ? `<div class="empty"><strong>No se pudo leer el banco</strong><p>${esc(banco.error)}</p><p>Revisa que esté corrida la migración 011 en Supabase.</p></div>` : ""}
