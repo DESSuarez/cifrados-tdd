@@ -1,7 +1,7 @@
 /* Página pública de CifraDios: inicio, planes y suscripción (pago SIMULADO, todavía sin Stripe ni ningún cobro).
    Rutas: #conoce (inicio), #planes (inicio en la sección de planes), #suscribir/<gratis|basico|pro> (registro y pago).
    Al terminar manda al login (#entrar) con el correo ya escrito.
-   window.INICIO = { vista(r), enlazar(r) } — los usa render() en index.html. */
+   window.INICIO = { vista(r), enlazar(r), salir() } — los usa render() en index.html. */
 (function () {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -27,7 +27,7 @@
 
   const LOGO = `<img src="app-favicon.png" width="34" height="34" alt="" class="i-logo">`;
   const nav = logueado => `<header class="i-nav"><a href="#conoce" class="i-marca">${LOGO}<span><b>CifraDios</b><small>Tiempo de Dios</small></span></a>
-    <nav><a href="#planes" class="i-lnk">Planes</a><button class="i-dm-btn" id="demoTheme" title="Modo claro / oscuro">${demo.oscuro ? "☀️" : "🌙"}</button>${logueado ? `<a href="#libreria" class="i-btn sm">Abrir la app →</a>` : `<a href="#entrar" class="i-btn sm ghost">Entrar</a>`}</nav></header>`;
+    <nav><a href="#planes" class="i-lnk">Planes</a><button class="i-dm-btn" id="demoTheme" title="Ver las pantallas de muestra en día o en noche">${demo.oscuro ? "☀️" : "🌙"}</button>${logueado ? `<a href="#libreria" class="i-btn sm">Abrir la app →</a>` : `<a href="#entrar" class="i-btn sm ghost">Entrar</a>`}</nav></header>`;
 
   // ========== Demos interactivos: datos ==========
   const DEMO_SONGS = [
@@ -87,6 +87,7 @@
     { momento: "MARIANO", cancion: "d21", tonoSet: "Db" },
   ];
   const dSong = id => DEMO_SONGS.find(c => c.id === id);
+  let mm = null; // animaciones del recorrido (gsap.matchMedia), para deshacerlas al repintar
   const demo = { vista: "lib", cancionId: null, oscuro: ss.get("ini-oscuro", true), tab: "tdd", tonos: 0, notacion: "americano", setIdx: 0, setCancion: null, pdfColor: "#7E5BD0" };
 
   // ========== Demos interactivos: renderizado ==========
@@ -153,18 +154,14 @@
     if (el) el.innerHTML = demoPhoneHTML();
   }
 
-  // ========== Marcos de showcase ==========
-  const appFrame = c => `<div class="i-app-frame"><div class="i-af-notch"></div><div class="i-af-screen">${c}</div></div>`;
+  // ========== Recorrido: un solo celular, una pantalla por capítulo ==========
+  // Cada capítulo lleva su propio marco: con animación van todos encimados en el mismo lugar y se ven como uno solo;
+  // sin animación (sin GSAP o con «reducir movimiento») cada capítulo se queda con su pantalla al lado.
+  const pantalla = (cap, id, html) => `<div class="i-rec-p" data-cap="${cap}"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen${demo.oscuro ? "" : " demo-light"}" id="${id}">${html}</div></div></div>`;
+  const capitulo = (cap, lado, rotulo, titulo, texto) => `<div class="i-rec-t ${lado}" data-cap="${cap}"><span class="i-eyebrow">${rotulo}</span><h2>${titulo}</h2><p>${texto}</p></div>`;
+  const setListaHTML = () => `<div class="i-af-band"><b>Misa dominical <span class="i-m-live">● En vivo</span></b></div><div class="i-af-body" id="demoSetBody">${demoSetHTML(demo.setIdx)}</div>`;
+  const pantallaPdf = () => `<div class="i-af-band"><b>Exportar PDF</b><small>Colores y logo</small></div><div class="i-af-body">${mockPdfHTML()}</div>`;
 
-  function mockPhoneHTML() {
-    return `<div class="i-phone-wrap"><div class="i-phone" id="demoPhoneFrame">
-      <div class="i-phone-notch"></div>
-      <div class="i-phone-screen${demo.oscuro ? "" : " demo-light"}" id="demoPhone">${demoPhoneHTML()}</div>
-    </div></div>`;
-  }
-  function mockTonosHTML() {
-    return `<div class="i-app-frame"><div class="i-af-notch"></div><div class="i-af-screen${demo.oscuro ? "" : " demo-light"}" id="demoTonos">${demoTonosHTML(demo.tonos, demo.notacion)}</div></div>`;
-  }
   function demoSetCancionHTML(idx) {
     const it = DEMO_SET[idx];
     if (!it) return "";
@@ -177,11 +174,6 @@
       <small>${esc(c.autor)} · ${it.momento}</small></div>
       <div class="i-af-body i-demo-scroll">${html}</div>`;
   }
-  function mockSetHTML() {
-    const inner = demo.setCancion !== null ? demoSetCancionHTML(demo.setCancion) : `<div class="i-af-band"><b>Misa dominical <span class="i-m-live">● En vivo</span></b></div>
-      <div class="i-af-body" id="demoSetBody">${demoSetHTML(demo.setIdx)}</div>`;
-    return `<div class="i-app-frame"><div class="i-af-notch"></div><div class="i-af-screen${demo.oscuro ? "" : " demo-light"}" id="demoSetScreen">${inner}</div></div>`;
-  }
   function mockPdfHTML() {
     const C = [
       ["#7E5BD0", "Lavanda"], ["#FF3D1A", "Flame"], ["#457A7F", "Deep sea"], ["#F2B33D", "Sol"], ["#D9558E", "Rosa"],
@@ -189,9 +181,9 @@
     ];
     return `<div class="i-pdf-demo" id="demoPdf" style="--pdf-c:${demo.pdfColor}">
       <div class="i-pdf-colors">${C.map(([c, n]) => `<button class="i-pdf-dot${c === demo.pdfColor ? " on" : ""}" style="background:${c}" data-pdf-color="${c}" title="${n}"></button>`).join("")}</div>
-      <div class="i-mock i-m-pdf i-m-pdf-xl"><div class="i-m-cover i-m-cover-xl">
+      <div class="i-mock i-m-pdf"><div class="i-m-cover">
         <div class="i-m-logo">K</div><b>KAYRÓS</b><small>Set dominical · 24 nov 2026</small><span class="i-m-cover-sub">8 canciones · 2 columnas</span>
-      </div><div class="i-m-page i-m-page-xl">
+      </div><div class="i-m-page">
         <h4 class="i-m-titulo">Nadie Igual (Misericordia)</h4>
         <div class="i-m-meta">KAYRÓS · Original B · Mi tono G</div>
         <div class="i-m-sec">Verso</div>
@@ -199,7 +191,7 @@
         <div class="i-m-letra">Misericordia, misericordia</div>
         <div class="i-m-line"><i>G/A</i><i>G/D</i></div>
         <div class="i-m-letra">¿Dónde te encuentran los que preguntan por ti?</div>
-        <div class="i-m-sec rosa">Coro</div>
+        <div class="i-m-sec">Coro</div>
         <div class="i-m-line"><i>G</i><i>D</i></div>
         <div class="i-m-letra">Y álzate Dios, sobre los cielos</div>
         <div class="i-m-line"><i>Em</i><i>C</i></div>
@@ -210,7 +202,7 @@
         <div class="i-m-letra">Que todos vean que no hay nadie igual</div>
       </div></div></div>`;
   }
-  const mockSenas = appFrame(`<div class="i-af-band"><b>Manual de señas</b></div>
+  const pantallaSenas = `<div class="i-af-band"><b>Manual de señas</b></div>
     <div class="i-af-body">
       <div class="i-m-sena"><span>☝️</span><div><b>Verso 1</b><small>Un dedo arriba</small></div></div>
       <div class="i-m-sena"><span>✌️</span><div><b>Verso 2</b><small>Dos dedos</small></div></div>
@@ -218,7 +210,7 @@
       <div class="i-m-sena"><span>🖐️</span><div><b>Final</b><small>Palma abierta</small></div></div>
       <div class="i-m-sena"><span>🔄</span><div><b>Repetir</b><small>Dedo girando</small></div></div>
       <div class="i-m-sena"><span>⬆️</span><div><b>Subir tono</b><small>Pulgar arriba</small></div></div>
-    </div>`);
+    </div>`;
 
   // ---------- Tarjetas y funciones extra ----------
   const FUNCIONES_EXTRA = [
@@ -232,7 +224,7 @@
 
   function tarjetaPlan(p) {
     const n = precio(p, est.anual);
-    return `<article class="i-plan ${p.destacado ? "dest" : ""}" style="--pc:var(${p.color})">
+    return `<article class="i-plan ${p.destacado ? "dest" : ""}">
       ${p.destacado ? `<span class="i-badge">El favorito de los ministerios</span>` : ""}
       <h3>${esc(p.nombre)}</h3><p class="i-lema">${esc(p.lema)}</p>
       <p class="i-precio"><b>${n === 0 ? "$0" : dinero(n)}</b><small>${n === 0 ? "para siempre" : est.anual ? "MXN al año" : "MXN al mes"}</small></p>
@@ -241,65 +233,42 @@
       <ul>${p.cosas.map(c => `<li>${esc(c)}</li>`).join("")}</ul></article>`;
   }
 
-  // ---------- Página de inicio (rediseño Apple-inspired con demos interactivos) ----------
+  // ---------- Página de inicio (línea visual de Tiempo de Dios, con demos interactivos) ----------
   function vConoce(r, logueado) {
     return `<div class="inicio">${nav(logueado)}
 
-      <section class="i-hero"><div class="i-wrap i-hero-cen">
-        <div class="i-hero-txt">
-          <span class="i-eyebrow">Música católica · Tiempo de Dios</span>
-          <h1>Tus cifrados,<br><em>listos para alabar.</em></h1>
-          <p class="i-hero-sub">La app para que tu ministerio toque cada canción en el tono correcto: acordes, letras y sets para la misa y el ensayo, sincronizados en el celular de todos.</p>
-          <div class="i-ctas"><a href="#suscribir/gratis" class="i-btn lg">Empieza gratis</a><a href="#planes" class="i-btn ghost claro">Ver planes</a></div>
-          <p class="i-mini">Sin tarjeta · Celular, tablet y computadora</p>
+      <section class="i-hero i-rec" id="recorrido"><div class="i-rec-escena" id="recEscena">
+        <div class="i-rec-textos">
+          <div class="i-rec-t i-rec-hero" data-cap="0"><div class="i-hero-txt">
+            <div class="i-hero-tit"><span class="i-eyebrow">Música católica · Tiempo de Dios</span>
+            <h1>Tus cifrados,<br><em>listos para alabar.</em></h1></div>
+            <div class="i-hero-lado"><p class="i-hero-sub">La app para que tu ministerio toque cada canción en el tono correcto: acordes, letras y sets para la misa y el ensayo, sincronizados en el celular de todos.</p>
+            <div class="i-ctas"><a href="#suscribir/gratis" class="i-btn lg">Empieza gratis</a><a href="#planes" class="i-btn ghost claro">Ver planes</a></div>
+            <p class="i-mini">Sin tarjeta · Celular, tablet y computadora</p></div>
+          </div></div>
+          ${capitulo(1, "izq", "Transporte y tonos", "Cada quien en <em>su tono,</em> sin errores.", "Sube o baja el tono y los acordes se acomodan solos. Cada voz guarda el suyo; al abrir un set, todos ven la canción en su tono.")}
+          ${capitulo(2, "der", "Sets en vivo", "Del ensayo a la misa, <em>todos juntos.</em>", "Arma el set por momentos litúrgicos. Quien dirige marca la canción y la sección, y en el celular de todos cambia al momento.")}
+          ${capitulo(3, "izq", "PDF con tu marca", "Cancioneros <em>profesionales,</em> listos para imprimir.", "Portada, índice y los colores de tu ministerio. Una o dos columnas, con la estructura que elijas para cada canción.")}
+          ${capitulo(4, "der", "Señas para dirigir", "Un lenguaje <em>sin palabras</em> para tu equipo.", "Señas con las manos para indicar verso, coro, puente, repetir o terminar. Todos las aprenden en la app.")}
         </div>
-        <div class="i-hero-phone">${mockPhoneHTML()}</div>
-      </div></section>
-
-      <div class="i-chips" aria-hidden="true"><div class="i-chips-row">
-        ${[["🎚️","Tonos por artista"],["⛪","Sets litúrgicos"],["📡","En vivo"],["🎤","Voces"],["🖨️","PDF con tu marca"],["📶","Sin internet"],["🤝","Banco del colectivo"],["🤙","Señas"]].map(([ic,t])=>`<span class="i-chip">${ic} ${esc(t)}</span>`).join("")}
-      </div></div>
-
-      <section class="i-show reveal" style="--ac:var(--flame)"><div class="i-wrap i-show-in">
-        <div class="i-show-txt">
-          <span class="i-eyebrow" style="color:var(--ac)">Transporte y tonos</span>
-          <h2>Cada quien en <em>su tono,</em> sin errores.</h2>
-          <p>Sube o baja el tono y los acordes se acomodan solos. Cada voz guarda el suyo; al abrir un set, todos ven la canción en su tono.</p>
+        <div class="i-rec-tel" id="recTel">
+          ${pantalla(0, "demoPhone", demoPhoneHTML())}
+          ${pantalla(1, "demoTonos", demoTonosHTML(demo.tonos, demo.notacion))}
+          ${pantalla(2, "demoSetScreen", demo.setCancion !== null ? demoSetCancionHTML(demo.setCancion) : setListaHTML())}
+          ${pantalla(3, "demoPdfScreen", pantallaPdf())}
+          ${pantalla(4, "demoSenas", pantallaSenas)}
+          <div class="i-rec-p i-rec-fin" data-cap="5" aria-hidden="true"><div class="i-phone"><div class="i-rec-blanco"></div></div></div>
         </div>
-        <div class="i-show-vis">${mockTonosHTML()}</div>
-      </div></section>
-
-      <section class="i-show reveal flip" id="secSets" style="--ac:var(--baby)"><div class="i-wrap i-show-in">
-        <div class="i-show-txt">
-          <span class="i-eyebrow" style="color:var(--ac)">Sets en vivo</span>
-          <h2>Del ensayo a la misa, <em>todos juntos.</em></h2>
-          <p>Arma el set por momentos litúrgicos. Quien dirige marca la canción y la sección, y en el celular de todos cambia al momento.</p>
-        </div>
-        <div class="i-show-vis">${mockSetHTML()}</div>
-      </div></section>
-
-      <section class="i-show reveal" id="secPdf" style="--ac:var(--lav)"><div class="i-wrap i-show-in">
-        <div class="i-show-txt">
-          <span class="i-eyebrow" style="color:var(--ac)">PDF con tu marca</span>
-          <h2>Cancioneros <em>profesionales,</em> listos para imprimir.</h2>
-          <p>Portada, índice y los colores de tu ministerio. Una o dos columnas, con la estructura que elijas para cada canción.</p>
-        </div>
-        <div class="i-show-vis">${mockPdfHTML()}</div>
-      </div></section>
-
-      <section class="i-show reveal flip" style="--ac:var(--sol)"><div class="i-wrap i-show-in">
-        <div class="i-show-txt">
-          <span class="i-eyebrow" style="color:var(--ac)">Señas para dirigir</span>
-          <h2>Un lenguaje <em>sin palabras</em> para tu equipo.</h2>
-          <p>Señas con las manos para indicar verso, coro, puente, repetir o terminar. Todos las aprenden en la app.</p>
-        </div>
-        <div class="i-show-vis">${mockSenas}</div>
       </div></section>
 
       <section class="i-sec reveal"><div class="i-wrap">
         <h2>Y mucho <em>más</em></h2>
-        <div class="i-grid">${FUNCIONES_EXTRA.map(([ic, t, d]) => `<div class="i-feat"><span class="i-ic">${ic}</span><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>
+        <div class="i-grid">${FUNCIONES_EXTRA.map(([, t, d]) => `<div class="i-feat"><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>
       </div></section>
+
+      <div class="i-chips" aria-hidden="true"><div class="i-chips-row">
+        ${["Tonos por artista", "Sets litúrgicos", "En vivo", "Voces", "PDF con tu marca", "Sin internet", "Banco del colectivo", "Señas"].map(t => `<span class="i-chip">${esc(t)}</span>`).join("")}
+      </div></div>
 
       <section class="i-sec alt reveal" id="planes"><div class="i-wrap">
         <h2>Elige tu <em>plan</em></h2><p class="i-sub">Precio por ministerio, no por persona: todo tu equipo entra.</p>
@@ -334,7 +303,7 @@
     const total = precio(p, est.anual, personas);
     const pasos = gratis ? ["Tu cuenta", "¡Listo!"] : ["Tu cuenta", "Pago", "¡Listo!"];
     const actual = gratis && f.paso === 3 ? 2 : f.paso;
-    const resumen = `<aside class="i-resumen" style="--pc:var(${p.color})">
+    const resumen = `<aside class="i-resumen">
       <span class="i-eyebrow">Tu plan</span><h3>CifraDios ${esc(p.nombre)}</h3><p class="i-lema">${esc(p.lema)}</p>
       ${gratis ? "" : `<div class="i-periodo mini" role="radiogroup"><button class="${!est.anual ? "on" : ""}" data-periodo="mes">Mensual</button><button class="${est.anual ? "on" : ""}" data-periodo="anual">Anual · 2 meses gratis</button></div>
         <div class="i-personas"><span>¿Cuántos son en tu ministerio?</span><div><button type="button" data-pers="-1" aria-label="Menos personas">−</button><b>${personas}</b><button type="button" data-pers="1" aria-label="Más personas">+</button></div></div>
@@ -379,62 +348,94 @@
 
   function vista(r, opt = {}) { return r.v === "suscribir" ? vSuscribir(r) : vConoce(r, opt.logueado); }
 
+  /** Deshace la animación de scroll del recorrido (al repintar la página pública o al salir de ella). */
+  function salir() { if (mm) { mm.revert(); mm = null; } }
+
   function enlazar(r) {
     window.scrollTo(0, 0);
     if (r.v === "planes") { const pl = $("#planes"); if (pl) requestAnimationFrame(() => pl.scrollIntoView({ behavior: "smooth" })); }
-    // scroll reveal (Apple-style)
+    // las secciones aparecen al llegar a ellas con el scroll
     const obs = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
     }, { threshold: 0.12 });
     $$(".reveal").forEach(el => obs.observe(el));
-    // GSAP ScrollTrigger: scroll-lock en Sets en vivo
-    if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    // Recorrido: un solo celular que cambia de perspectiva y de pantalla con el scroll (GSAP ScrollTrigger, que ya se cargaba).
+    // Sin GSAP o con «reducir movimiento» no se arma: los capítulos quedan uno debajo de otro, cada uno con su pantalla.
+    salir();
+    const rec = $("#recorrido"), escena = $("#recEscena"), tel = $("#recTel");
+    if (rec && escena && tel && typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
       gsap.registerPlugin(ScrollTrigger);
-      const setBody = $("#demoSetBody");
-      const secSets = $("#secSets");
-      if (setBody && secSets) {
-        const range = () => Math.max(0, setBody.scrollHeight - setBody.clientHeight);
-        ScrollTrigger.create({
-          trigger: secSets,
-          start: "top 15%",
-          end: () => "+=" + Math.max(600, DEMO_SET.length * 80),
-          pin: true,
-          pinSpacing: true,
-          anticipatePin: 1,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-          onUpdate: self => {
-            if (demo.setCancion !== null) return;
-            const r = range();
-            if (r > 0) {
-              setBody.scrollTop = r * self.progress;
-              const idx = Math.min(Math.floor(self.progress * DEMO_SET.length), DEMO_SET.length - 1);
-              if (idx !== demo.setIdx) { demo.setIdx = idx; $$(".i-m-item", setBody).forEach((el, i) => el.classList.toggle("on", i === idx)); }
-            }
+      mm = gsap.matchMedia();
+      mm.add({ ancho: "(min-width:900px) and (prefers-reduced-motion:no-preference)", angosto: "(max-width:899px) and (prefers-reduced-motion:no-preference)" }, ctx => {
+        const ancho = ctx.conditions.ancho, barra = $(".i-nav");
+        rec.classList.add("vivo");
+        rec.style.setProperty("--nav", barra.offsetHeight + "px");
+        const T = n => $(`.i-rec-t[data-cap="${n}"]`, rec), P = n => $(`.i-rec-p[data-cap="${n}"]`, rec);
+        const alto = () => escena.clientHeight;
+        const dx = () => (ancho ? Math.min(innerWidth * 0.22, 300) : 0); // el celular se hace a un lado y deja el texto al otro
+        const dy = () => (ancho ? 0 : alto() * 0.14);                    // en pantallas angostas el texto va arriba y el celular abajo
+        const base = ancho ? 1 : 0.8, giro = ancho ? 24 : 12;
+        const zoom = () => Math.max(innerWidth / (tel.offsetWidth - 30), alto() / (tel.offsetHeight - 60)) * 1.15;
+        // lo que pasa dentro de la pantalla mientras avanza su capítulo
+        const cTonos = dSong("d1"), TONOS = window.CIF && cTonos ? ["", "G", "E", "A"].map(t => (t ? CIF.distancia(cTonos.tono, t) : 0)) : [0];
+        const PDF_C = ["#7E5BD0", "#FF3D1A", "#457A7F", "#F2B33D", "#D9558E", "#4A90D9", "#2ECC71", "#E67E22", "#C0392B", "#34495E"];
+        const paso = (t, a, b, n) => Math.max(0, Math.min(n - 1, Math.floor(((t - a) / (b - a)) * n))); // en cuál de n pasos va el tramo [a, b]
+        const alAvanzar = t => {
+          if (t > 1.9 && t < 3.3) { // la canción cambia de tono sola
+            const s = TONOS[paso(t, 2, 3.2, TONOS.length)], p = $("#demoTonos");
+            if (p && s !== demo.tonos) { demo.tonos = s; p.innerHTML = demoTonosHTML(demo.tonos, demo.notacion); }
           }
-        });
-      }
-      // Colores del PDF cambian con el scroll
-      const PDF_C = ["#7E5BD0", "#FF3D1A", "#457A7F", "#F2B33D", "#D9558E", "#4A90D9", "#2ECC71", "#E67E22", "#C0392B", "#34495E"];
-      const secPdf = $("#secPdf");
-      const demoPdf = $("#demoPdf");
-      if (secPdf && demoPdf) {
-        ScrollTrigger.create({
-          trigger: secPdf,
-          start: "top 60%",
-          end: "bottom 40%",
-          scrub: 0.6,
-          onUpdate: self => {
-            const idx = Math.min(Math.floor(self.progress * PDF_C.length), PDF_C.length - 1);
-            const c = PDF_C[idx];
-            if (c !== demo.pdfColor) {
-              demo.pdfColor = c;
-              demoPdf.style.setProperty("--pdf-c", c);
-              demoPdf.querySelectorAll(".i-pdf-dot").forEach(d => d.classList.toggle("on", d.dataset.pdfColor === c));
-            }
+          const cuerpo = $("#demoSetBody");
+          if (t > 4.2 && t < 6.1 && cuerpo && demo.setCancion === null) { // quien dirige avanza por la misa
+            const idx = paso(t, 4.3, 6, DEMO_SET.length);
+            cuerpo.scrollTop = Math.max(0, cuerpo.scrollHeight - cuerpo.clientHeight) * Math.max(0, Math.min(1, (t - 4.3) / 1.7));
+            if (idx !== demo.setIdx) { demo.setIdx = idx; $$(".i-m-item", cuerpo).forEach((el, i) => el.classList.toggle("on", i === idx)); }
           }
-        });
-      }
+          const pdf = $("#demoPdf");
+          if (t > 6.9 && t < 8.3 && pdf) { // los colores del ministerio van cambiando
+            const c = PDF_C[paso(t, 7, 8.2, PDF_C.length)];
+            if (c !== demo.pdfColor) { demo.pdfColor = c; pdf.style.setProperty("--pdf-c", c); $$(".i-pdf-dot", pdf).forEach(d => d.classList.toggle("on", d.dataset.pdfColor === c)); }
+          }
+        };
+        gsap.set(tel, { transformPerspective: 1400 });
+        gsap.set([1, 2, 3, 4].map(T), { autoAlpha: 0, y: 40, yPercent: ancho ? -50 : 0 });
+        gsap.set([1, 2, 3, 4, 5].map(P), { autoAlpha: 0 });
+        // onUpdate va en la línea de tiempo (no en el ScrollTrigger): con scrub suavizado sigue avanzando después del último scroll
+        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: () => alAvanzar(tl.time()), scrollTrigger: { trigger: escena, start: () => "top " + barra.offsetHeight, end: () => "+=" + Math.round(innerHeight * 5.5), pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
+        // Portada: el celular asoma recostado y se levanta mientras el título se va
+        tl.fromTo(tel, { x: 0, y: () => alto() * 0.4 + dy(), rotationX: 22, rotationY: 0, scale: base * 1.06 }, { y: dy, rotationX: 0, scale: base, duration: 1 }, 0)
+          .to(T(0), { autoAlpha: 0, y: -60, duration: 0.6 }, 0)
+          // 1 · Transporte y tonos: se hace a la derecha y se perfila
+          .to(tel, { x: dx, rotationY: -giro, duration: 1 }, 1)
+          .to(P(0), { autoAlpha: 0, duration: 0.3 }, 1.35).to(P(1), { autoAlpha: 1, duration: 0.3 }, 1.35)
+          .to(T(1), { autoAlpha: 1, y: 0, duration: 0.6 }, 1.5)
+          .to(tel, { rotationY: -giro + 8, duration: 1.2, ease: "none" }, 2)
+          .to(T(1), { autoAlpha: 0, y: -40, duration: 0.5 }, 3.2)
+          // 2 · Sets en vivo: gira sobre su eje y aparece del otro lado con otra pantalla (se cambia justo cuando queda de canto)
+          .to(tel, { x: 0, rotationY: -90, duration: 0.5, ease: "power2.in" }, 3.2)
+          .set(P(1), { autoAlpha: 0 }, 3.7).set(P(2), { autoAlpha: 1 }, 3.7)
+          .fromTo(tel, { rotationY: 90 }, { x: () => -dx(), rotationY: giro, duration: 0.5, ease: "power2.out", immediateRender: false }, 3.7)
+          .to(T(2), { autoAlpha: 1, y: 0, duration: 0.6 }, 3.9)
+          .to(tel, { rotationY: giro - 8, rotationX: 5, duration: 1.7, ease: "none" }, 4.3)
+          .to(T(2), { autoAlpha: 0, y: -40, duration: 0.5 }, 6)
+          // 3 · PDF con tu marca: cruza de vuelta a la derecha
+          .to(tel, { x: dx, rotationY: -giro, rotationX: 0, duration: 1 }, 6)
+          .to(P(2), { autoAlpha: 0, duration: 0.3 }, 6.35).to(P(3), { autoAlpha: 1, duration: 0.3 }, 6.35)
+          .to(T(3), { autoAlpha: 1, y: 0, duration: 0.6 }, 6.5)
+          .to(tel, { rotationY: -giro + 8, duration: 1.2, ease: "none" }, 7)
+          .to(T(3), { autoAlpha: 0, y: -40, duration: 0.5 }, 8.2)
+          // 4 · Señas para dirigir: otro giro
+          .to(tel, { x: 0, rotationY: -90, duration: 0.5, ease: "power2.in" }, 8.2)
+          .set(P(3), { autoAlpha: 0 }, 8.7).set(P(4), { autoAlpha: 1 }, 8.7)
+          .fromTo(tel, { rotationY: 90 }, { x: () => -dx(), rotationY: giro, duration: 0.5, ease: "power2.out", immediateRender: false }, 8.7)
+          .to(T(4), { autoAlpha: 1, y: 0, duration: 0.6 }, 8.9)
+          .to(T(4), { autoAlpha: 0, y: -40, duration: 0.5 }, 10.2)
+          // Final: se endereza, se centra y la cámara entra a su pantalla; la sección que sigue ya tiene ese mismo fondo
+          .to(tel, { x: 0, y: 0, rotationY: 0, duration: 0.7 }, 10.2)
+          .to(P(4), { autoAlpha: 0, duration: 0.4 }, 10.5).to(P(5), { autoAlpha: 1, duration: 0.4 }, 10.5)
+          .to(tel, { scale: zoom, duration: 1.2, ease: "power2.in" }, 10.9);
+        return () => rec.classList.remove("vivo");
+      });
     }
 
     $$("[data-periodo]").forEach(b => b.onclick = () => { est.anual = b.dataset.periodo === "anual"; ss.set("ini-anual", est.anual); const y = scrollY; window.render(); requestAnimationFrame(() => scrollTo(0, y)); });
@@ -467,11 +468,10 @@
       // Celular: pestañas
       const tabBtn = e.target.closest("[data-demo-tab]");
       if (tabBtn) { demo.tab = tabBtn.dataset.demoTab; updatePhone(); return; }
-      // Toggle día/noche (sitio completo + mockups)
+      // Día/noche de las pantallas de muestra
       if (e.target.closest("#demoTheme")) {
         demo.oscuro = !demo.oscuro; ss.set("ini-oscuro", demo.oscuro);
-        root.classList.toggle("site-light", !demo.oscuro);
-        $$(".i-phone-screen, .i-af-screen").forEach(s => s.classList.toggle("demo-light", !demo.oscuro));
+        $$(".i-phone-screen").forEach(s => s.classList.toggle("demo-light", !demo.oscuro));
         const btn = $("#demoTheme");
         if (btn) btn.textContent = demo.oscuro ? "☀️" : "🌙";
         return;
@@ -506,7 +506,7 @@
       if (e.target.closest("[data-demo-setback]")) {
         demo.setCancion = null;
         const screen = $("#demoSetScreen");
-        if (screen) { screen.innerHTML = `<div class="i-af-band"><b>Misa dominical <span class="i-m-live">● En vivo</span></b></div><div class="i-af-body" id="demoSetBody">${demoSetHTML(demo.setIdx)}</div>`; }
+        if (screen) screen.innerHTML = setListaHTML();
         return;
       }
       // PDF: cambiar color
@@ -523,5 +523,5 @@
     });
   }
 
-  window.INICIO = { vista, enlazar, PLANES };
+  window.INICIO = { vista, enlazar, salir, PLANES };
 })();

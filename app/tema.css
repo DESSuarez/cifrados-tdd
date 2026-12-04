@@ -21,7 +21,7 @@
 }
 
 /* ── Superficies: cada una define su texto secundario (--tenue) y sus líneas (--linea) ── */
-:root,.crema{
+:root,.crema,.inicio{
   --bg:var(--crema); --fg:var(--night);
   --tenue:rgba(27,28,26,.64); --linea:rgba(27,28,26,.16);
   --surface:#F5F0E5; /* Night al 4 % sobre crema: fondo muy leve para hover */
@@ -33,7 +33,8 @@
 }
 /* Noche, y lo que siempre va en Night: navegación, encabezado, paneles flotantes, modales y avisos */
 .noche,:root[data-theme="dark"],
-.side,.band,.barramovil,.login,dialog,.temamenu,.cmdk,.acordepop,.toast,.cargapill{
+.side,.band,.barramovil,.login,dialog,.temamenu,.cmdk,.acordepop,.toast,.cargapill,
+.i-nav,.i-hero,.i-chips,.i-sec.alt,.i-cierre,.i-pie,.i-resumen{
   --bg:var(--night); --fg:#FFFFFF;
   --tenue:rgba(255,255,255,.68); --linea:rgba(255,255,255,.18);
   --surface:#262725; /* blanco al 5 % sobre Night */
