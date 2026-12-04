@@ -1220,8 +1220,12 @@ select.fsel{padding:0 34px 0 14px;
 .solmsg{margin:4px 0 0;padding:8px 12px;border-radius:10px;background:var(--surface);border-left:3px solid var(--c,var(--flame));font-size:14px;color:var(--fg);max-width:60ch}
 .solacc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:760px){.solrow{grid-template-columns:auto 1fr}.solacc{grid-column:1/-1;justify-content:flex-start}}
-.ulista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ucard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:16px;border:1px solid var(--linea);border-radius:16px}
+.ulista{list-style:none;margin:0;padding:0;display:grid}
+.ucard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:16px 0;border-bottom:1px solid var(--linea)}
+.ulista>li:last-child{border-bottom:0}
+/* estados: activo = éxito (Deep sea green); invitado o sin confirmar = aviso (Sol) */
+.ucard .chip.pista{background:var(--sea-soft);color:var(--sea-text)}
+.ucard .row .chip.mio{background:var(--sol-soft);color:var(--sol-ink)}
 .uinfo{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .uinfo>small{align-self:stretch}
 .uinfo a{color:var(--fg);text-decoration:none}.uinfo a:hover{text-decoration:underline}
@@ -1282,10 +1286,11 @@ html[data-vista="minimal"][data-ruta="cancion"] #cuerpo{margin-top:18px}
 .cargapill .palomita{width:20px;height:20px;border-radius:50%;background:var(--ok);color:var(--bg);display:grid;place-items:center;font-size:12px}
 .cargapill.sale{opacity:0;transform:translateY(-4px)}
 @media (prefers-reduced-motion:reduce){.giro,.cargapill .anillo{animation-duration:2s}}
-.ualtainst{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:14px}
-.ualtainst small{font-weight:500;color:var(--tenue);margin-left:6px}
+.ualtainst{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+.ualtainst>span{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.ualtainst small{font:400 13px var(--body);letter-spacing:0;text-transform:none;color:var(--tenue);margin-left:6px}
 .ualtainst .rolchips{margin:4px 0 2px}
-.ualta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.ualta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 
 @media (prefers-reduced-motion:reduce){
   .srow,.setcard,.item{transition:none!important}
