@@ -29,10 +29,10 @@
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
     const M = 50, PIE = 34, GUT = 26;
     const mk = Object.assign({ nombre: "Tiempo de Dios", etiqueta: "CifraDios", oscuro: "#1B1C1A", primario: "#FF3D1A", secundario: "#B6B6B5", logo: null }, op.marca || {});
-    const C_OSC = hex(mk.oscuro), C_PRI = hex(mk.primario), C_SEC = hex(mk.secundario), C_TXT = [27, 28, 26], C_MUT = [109, 110, 108], C_LIN = [218, 218, 217], BLANCO = [255, 255, 255];
+    const C_OSC = hex(mk.oscuro), C_PRI = hex(mk.primario), C_SEC = hex(mk.secundario), C_TXT = [27, 28, 26], C_MUT = [84, 85, 83], C_LIN = [218, 218, 217], BLANCO = [255, 255, 255];
     const cols = op.cols === 2 ? 2 : 1;
     const colW = (W - 2 * M - (cols - 1) * GUT) / cols;
-    const T = cols === 2 ? 9.6 : 11.5;           // tamaño de letra
+    const T = cols === 2 ? 10 : 12.5;            // tamaño de letra: se lee en un atril, a un brazo de distancia
     const LH = T * 1.28, CH = T * 1.12;          // alto de renglón de letra y de acordes
     const notac = op.notacion || "americano";
     let logoOk = null;
@@ -56,27 +56,27 @@
     const renglonesCond = (s, tam, w, max) => { doc.setFont("helvetica", "bold"); doc.setFontSize(tam); return doc.splitTextToSize(san(s).toUpperCase(), w / COND).slice(0, max); };
     const textoCond = (ls, x, y, tam, color, salto) => { fuente("bold", tam, color); doc.text(ls, x, y, { horizontalScale: COND, lineHeightFactor: (salto || tam) / tam }); normal(); };
     // Eyebrow: raya y rótulo en mono, del color principal
-    function eyebrow(s, x, y, color) { doc.setFillColor(...color); doc.rect(x, y - 3.3, 22, 1.5, "F"); mono(8, color, true); doc.text(san(s).toUpperCase(), x + 30, y, { charSpace: 1.1 }); normal(); }
+    function eyebrow(s, x, y, color) { doc.setFillColor(...color); doc.rect(x, y - 3.3, 22, 1.5, "F"); mono(8.5, color, true); doc.text(san(s).toUpperCase(), x + 30, y, { charSpace: 1.1 }); normal(); }
 
     // ---------- banda de encabezado: eyebrow, título condensado y datos en mono ----------
     function banda(etiqueta, titulo, subtitulo, alto) {
       const tam = titulo.length > 30 ? 24 : 30, salto = tam * 0.96;
       const tl = renglonesCond(titulo, tam, W - 2 * M, 2);
-      mono(9); const sl = subtitulo ? doc.splitTextToSize(san(subtitulo), W - 2 * M).slice(0, 2) : [];
-      const yT = 80, finT = yT + (tl.length - 1) * salto, ySub = finT + 18;
-      alto = Math.max(alto, (sl.length ? ySub + (sl.length - 1) * 11 : finT) + 18); // la banda crece si el título o los datos ocupan dos renglones
+      fuente("normal", 10.5); const sl = subtitulo ? doc.splitTextToSize(san(subtitulo), W - 2 * M).slice(0, 2) : [];
+      const yT = 80, finT = yT + (tl.length - 1) * salto, ySub = finT + 19;
+      alto = Math.max(alto, (sl.length ? ySub + (sl.length - 1) * 13 : finT) + 18); // la banda crece si el título o los datos ocupan dos renglones
       doc.setFillColor(...C_OSC); doc.rect(0, 0, W, alto, "F");
       let x = M;
       if (logoOk) { const t = Math.round(30 * kLogo); try { dibujaLogo(M, 33 - t / 2, t); x = M + t + 10; } catch (e) { logoOk = null; } }
       eyebrow(etiqueta, logoOk ? x : M, 36, C_PRI);
       textoCond(tl, M, yT, tam, BLANCO, salto);
-      if (sl.length) { mono(9, C_SEC); doc.text(sl, M, ySub, { lineHeightFactor: 11 / 9 }); }
+      if (sl.length) { fuente("normal", 10.5, C_SEC); doc.text(sl, M, ySub, { lineHeightFactor: 13 / 10.5 }); }
       return alto;
     }
     function bandaChica(titulo) {
       doc.setFillColor(...C_OSC); doc.rect(0, 0, W, 34, "F");
       textoCond([san(titulo).toUpperCase()], M, 22, 12, BLANCO);
-      mono(7.5, [182, 182, 181]); doc.text(san(mk.nombre).toUpperCase() + " · " + san(mk.etiqueta).toUpperCase(), W - M, 21.5, { align: "right" });
+      mono(8, [182, 182, 181]); doc.text(san(mk.nombre).toUpperCase() + " · " + san(mk.etiqueta).toUpperCase(), W - M, 21.5, { align: "right" });
       return 34;
     }
 
@@ -134,12 +134,12 @@
     function dibujarEncabezadoSec(nombre, x, y, w, voz) {
       const col = hex(COLOR_SEC[CIF.colorSeccion(nombre)] || "#6D6E6C"), tx = san(nombre).toUpperCase(), ESP = 0.6;
       doc.setFillColor(...col); doc.rect(x, y + 3, 3, 11, "F");
-      fuente("bold", 8.5, C_TXT); doc.text(tx, x + 9, y + 11.6, { charSpace: ESP }); normal();
-      const ini = x + 9 + ancho(tx, "bold", 8.5) + tx.length * ESP + 8;
+      fuente("bold", 9.5, C_TXT); doc.text(tx, x + 9, y + 11.9, { charSpace: ESP }); normal();
+      const ini = x + 9 + ancho(tx, "bold", 9.5) + tx.length * ESP + 8;
       let fin = x + w;
       if (voz) {
         let txt = san("Voz: " + voz);
-        mono(7.5, C_MUT);
+        fuente("normal", 9, C_MUT);
         while (txt.length > 4 && doc.getTextWidth(txt) > fin - ini - 30) txt = txt.slice(0, -4).trimEnd() + "...";
         if (fin - ini > 60) { doc.text(txt, fin, y + 11.4, { align: "right" }); fin -= doc.getTextWidth(txt) + 8; }
       }
@@ -159,13 +159,13 @@
       const tp = Math.round(74 * kLogo), yp = logoOk ? 70 + tp + 34 : 110, TAM = 84, SALTO = 78;
       const tl = renglonesCond(op.titulo || "Cancionero", TAM, W - 2 * M, 3);
       const yT = yp + 86, finT = yT + (tl.length - 1) * SALTO;
-      mono(12); const sl = op.subtitulo ? doc.splitTextToSize(san(op.subtitulo), W - 2 * M).slice(0, 2) : [];
-      const ySub = finT + 34, altoP = Math.max(H * 0.5, (sl.length ? ySub + (sl.length - 1) * 16 : finT) + 48);
+      fuente("normal", 14); const sl = op.subtitulo ? doc.splitTextToSize(san(op.subtitulo), W - 2 * M).slice(0, 2) : [];
+      const ySub = finT + 34, altoP = Math.max(H * 0.5, (sl.length ? ySub + (sl.length - 1) * 18 : finT) + 48);
       doc.setFillColor(...C_OSC); doc.rect(0, 0, W, altoP, "F");
       if (logoOk) { try { dibujaLogo(M, 70, tp); } catch (e) { /* sin logo */ } }
       eyebrow(mk.nombre + " · " + mk.etiqueta, M, yp, C_PRI);
       textoCond(tl, M, yT, TAM, BLANCO, SALTO);
-      if (sl.length) { mono(12, C_SEC); doc.text(sl, M, ySub, { lineHeightFactor: 16 / 12 }); }
+      if (sl.length) { fuente("normal", 14, C_SEC); doc.text(sl, M, ySub, { lineHeightFactor: 18 / 14 }); }
       if (op.indice) { paginasIndice = Math.max(1, Math.ceil(op.canciones.length / 18)); for (let i = 0; i < paginasIndice; i++) doc.addPage(); }
     }
     const top0 = M - 10;
@@ -203,10 +203,10 @@
       cab();
       indice.forEach((e, i) => {
         if (n >= 18) { p++; n = 0; cab(); }
-        mono(8.5, C_MUT); doc.text(String(i + 1).padStart(2, "0"), M, y);
+        mono(9.5, C_MUT); doc.text(String(i + 1).padStart(2, "0"), M, y);
         fuente("bold", 11, C_TXT); doc.text(san(e.titulo).slice(0, 66), M + 24, y);
-        mono(8, C_MUT); doc.text(san([e.autor, e.extra].filter(Boolean).join(" · ")).slice(0, 80), M + 24, y + 12);
-        mono(10, C_PRI, true); doc.text(String(e.pagina), W - M, y, { align: "right" });
+        fuente("normal", 9.5, C_MUT); doc.text(san([e.autor, e.extra].filter(Boolean).join(" · ")).slice(0, 80), M + 24, y + 12);
+        mono(11, C_PRI, true); doc.text(String(e.pagina), W - M, y, { align: "right" });
         doc.link(M, y - 12, W - 2 * M, 32, { pageNumber: e.pagina }); // tocar el renglón lleva a la canción
         doc.setDrawColor(...C_LIN); doc.setLineWidth(0.5); doc.line(M, y + 21, W - M, y + 21);
         y += 34; n++;
@@ -216,7 +216,7 @@
     const total = doc.internal.getNumberOfPages();
     const hoy = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
     for (let i = 1; i <= total; i++) {
-      doc.setPage(i); mono(7.5, [150, 150, 149]);
+      doc.setPage(i); fuente("normal", 8.5, [120, 121, 119]);
       doc.text(san(`Generado el ${hoy} · ${mk.nombre} · CifraDios`), M, H - 24);
       doc.text(`${i} / ${total}`, W - M, H - 24, { align: "right" });
     }
