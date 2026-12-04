@@ -418,7 +418,7 @@ main.ent-der{animation:ent-der .18s ease-out}
 .arts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;vertical-align:middle}
 .art.min{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:inherit;text-decoration:none}
 .art.min img,.art.min i{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:800 8px var(--body);font-style:normal;color:#fff;background:#fff}
-.art.min small{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:99px;background:var(--c);color:#fff;font-weight:600}
+.art.min small{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:1px 7px;border-radius:99px;border:1px solid var(--linea);color:var(--tenue)}
 a.art.min:hover{text-decoration:underline}
 .artx{opacity:.6}
 .subarts .art.min img,.subarts .art.min i{width:20px;height:20px}
@@ -450,15 +450,15 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .bandlink{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px}.bandlink:hover{color:var(--flame)}
 @media (max-width:640px){.buscador #q{flex-basis:100%}.buscador .btn{flex:1 1 0;min-width:0}
 .srow{flex-wrap:wrap;gap:4px 12px}.srow>div{flex:1 1 60%;min-width:0}.srow .chips{flex:0 1 auto;gap:4px}.srow .art.min small,.srow .chip.bpm,.srow .chip.vw,.srow .chip.est{display:none}}
-.letra-h{font:500 12px var(--mono);letter-spacing:.12em;color:var(--tenue);padding:14px 4px 6px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--bg);z-index:2}
+.letra-h{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);margin:0 -12px;padding:26px 12px 8px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--bg);z-index:2}
 .songs{list-style:none;margin:0;padding:0}
 .srow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--linea);text-decoration:none;color:var(--fg);margin:0 -12px;padding:16px 12px;transition:background .25s var(--ease)}
 .srow:hover{background:var(--surface)}
 /* la flecha avanza al pasar el cursor (solo donde hay cursor) */
 @media (hover:hover){.srow::after{content:"→";flex:none;color:var(--tenue);opacity:0;transform:translateX(-5px);transition:opacity .25s var(--ease),transform .25s var(--ease)}.srow:hover::after{opacity:1;transform:none}.brow::after{display:none}}
 .srow>div{flex:1;min-width:0}
-.srow b{display:block;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srow small{color:var(--tenue);font-size:13px}
+.srow b{display:block;font-weight:700;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow small{display:block;margin-top:3px;color:var(--tenue);font-size:13px}
 .srow .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 /* ---------- Canción ---------- */
@@ -1123,8 +1123,8 @@ select.ivoz.on{border-color:var(--flame);font-weight:800}
 .mtarj .bio{margin:0;font-size:12.5px;color:var(--tenue);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
 .mtarj .chip{margin-top:2px}
 .mlogoxl{width:84px;height:84px;border-radius:50%;object-fit:contain;display:grid;place-items:center;color:#fff;font:900 30px var(--display);margin-bottom:4px;background:var(--surface)}
-.avisomin{display:block;padding:12px 16px;border-radius:12px;background:var(--flame-soft);color:var(--fg);text-decoration:none;border-left:5px solid var(--flame)}
-.avisomin:hover{filter:brightness(.97)}
+.avisomin{display:block;padding:16px 20px;border-radius:16px;border:1px solid var(--flame);color:var(--fg);text-decoration:none;transition:background .25s var(--ease)}
+.avisomin:hover{background:var(--surface)}
 .chip.priv{background:var(--lav-soft);color:var(--lav-ink);border-color:transparent}
 .chip.comp{background:var(--sea-soft);color:var(--sea-text);border-color:transparent}
 .chip.solista{background:var(--sol-soft);color:var(--sol-ink);border-color:transparent}
@@ -2196,8 +2196,8 @@ function vLibreria() {
       <button class="tchip ${st.fMio ? "on" : ""}" data-f="fMio">★ Con mi tono</button>
       <button class="tchip ${st.fPista ? "on" : ""}" data-f="fPista">♫ Con pista</button>
       ${D.nube ? `<button class="tchip ${st.fPriv ? "on" : ""}" data-f="fPriv" title="Canciones de tu ministerio que no están en toda la librería, y las que otros te compartieron">🔒 Privadas y compartidas</button>` : ""}
-      ${tags.map(t => `<button class="tchip ${st.fTags.includes(t) ? "on" : ""}" data-tag="${esc(t)}" style="--c:var(--sea)">#${esc(t)}</button>`).join("")}
-      ${hayFiltro ? `<button class="tchip" id="flimpia" style="--c:var(--tenue)">✕ Quitar filtros</button>` : ""}
+      ${tags.map(t => `<button class="tchip ${st.fTags.includes(t) ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}
+      ${hayFiltro ? `<button class="tchip" id="flimpia">✕ Quitar filtros</button>` : ""}
     </div>
     ${lista.length ? `<p class="status" style="margin:0">${lista.length} de ${enTab.length}</p><ul class="songs">${filas}</ul>`
       : enTab.length ? `<div class="empty">${EIC("buscar")}<strong>Nada con esos filtros</strong><p>Prueba con otra palabra o quita filtros.</p></div>`
