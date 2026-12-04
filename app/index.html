@@ -294,7 +294,7 @@ a.ctl{text-decoration:none;color:var(--fg)}
   .ctrls .sp{display:none}
   .masbtn,.ctrls .masbtn{display:inline-flex;grid-column:2;grid-row:2;white-space:nowrap;justify-content:center}
   .ctlmas{display:none}
-  .ctrls.abierta .ctlmas{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1;padding:10px;border:1px solid var(--linea);border-radius:14px;background:var(--surface)}
+  .ctrls.abierta .ctlmas{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1;padding:12px;border:1px solid var(--linea);border-radius:16px}
   .ctrls.abierta .ctlmas .seg{flex-basis:100%;width:100%}
   .ctrls.abierta .ctlmas .seg button{flex:1}
   .ctrls.abierta .ctlmas .ctl{flex:1 1 auto;justify-content:center}
@@ -303,7 +303,7 @@ a.ctl{text-decoration:none;color:var(--fg)}
   .ctrls .tonobox button,.ctrls .autobox #vmenos,.ctrls .autobox #vmas{font-size:18px}
   .ctrls .ctl,.ctrls .tonobox{height:42px}
   .ctrls .tonobox button,.ctrls .tonobox select{height:100%}
-  .tonosbar{padding:0!important;gap:0!important;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+  .tonosbar{padding:0!important;gap:0!important;border:1px solid var(--linea);border-radius:16px;overflow:hidden}
   .tonosbar>*:not(.tonosres){display:none!important}
   .tonosbar.abierta{padding:0 10px 10px!important;gap:8px!important}
   .tonosbar.abierta>*:not(.tonosres):not(.tbl):not(.sp){display:inline-flex!important}
@@ -379,7 +379,7 @@ label.lb small{font-size:13px;color:var(--tenue)}
 .chip.pista{background:var(--baby-soft);color:var(--baby-ink);border-color:transparent}
 .chip.vw{background:transparent;color:var(--tenue);border-color:var(--linea);font-size:11px}
 .chip.est{background:transparent;color:var(--sol-ink);border-color:var(--sol);font-size:11px}
-.estbtn{background:none;border:1px solid var(--linea);border-radius:99px;padding:2px 10px;font-size:13px;cursor:pointer;color:var(--tenue);display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.estbtn{background:none;border:1px solid var(--linea);border-radius:99px;height:32px;padding:0 12px;font-size:13px;cursor:pointer;color:var(--tenue);display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
 .estbtn.on{border-color:var(--sol);color:var(--sol-ink)}
 .estbtn:hover{border-color:var(--sol);color:var(--sol-ink)}
 .statsresumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:8px}
@@ -394,11 +394,11 @@ label.lb small{font-size:13px;color:var(--tenue)}
 .statstbl tr:hover td{background:var(--surface)}
 .statstblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 calc(-1 * var(--m));padding:0 var(--m)}
 @media(max-width:600px){.statstbl{font-size:12px}.statstbl th,.statstbl td{padding:6px 5px}}
-.sigbanner{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 16px;margin:24px calc(-1 * var(--m)) 0;border-top:1px solid var(--linea);font-family:var(--display);font-weight:800;font-size:15px;color:var(--tenue);cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+.sigbanner{display:flex;align-items:center;justify-content:center;gap:10px;padding:28px 16px;margin:24px calc(-1 * var(--m)) 0;border-top:1px solid var(--linea);font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);cursor:pointer;opacity:0;transform:translateY(20px);transition:opacity .5s var(--ease),transform .5s var(--ease),color .25s var(--ease)}
 .sigbanner.visible{opacity:1;transform:translateY(0)}
-.sigbanner:hover,.sigbanner:active{color:var(--area)}
+.sigbanner:hover,.sigbanner:active{color:var(--fg)}
 .sigbanner .sigflecha{display:inline-block;animation:rebote 1.2s ease infinite}
-.sigbanner .signombre{color:var(--fg);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sigbanner .signombre{font:800 24px/1 var(--display);font-stretch:75%;letter-spacing:0;color:var(--fg);max-width:min(60vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @keyframes sal-izq{to{transform:translateX(-25%);opacity:0}}
 @keyframes sal-der{to{transform:translateX(25%);opacity:0}}
@@ -476,7 +476,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ctl select{border:0;background:transparent;font-weight:700}
 .ctl svg{width:16px;height:16px}
 .secchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-.secchips button{flex:none;height:28px;border-radius:99px;border:0;padding:0 11px 0 9px;font-weight:800;font-size:12px;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--fg);display:inline-flex;align-items:center;gap:6px}
+.secchips button{flex:none;height:32px;border-radius:99px;border:0;padding:0 13px 0 11px;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--fg);display:inline-flex;align-items:center;gap:6px}
 .secchips button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sc);flex:none}
 .secchips button.vivo{background:var(--sc);color:#fff}
 .cuerpo{font-size:var(--tam);line-height:var(--inter)}
@@ -549,7 +549,8 @@ button.pl-val{cursor:pointer;text-decoration:underline dotted;text-underline-off
 }
 .tracks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .tracks li{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--linea);border-radius:12px}
-.tracks li.on{border-color:var(--area)}
+.tracks li.on{border-color:var(--flame)}
+.tracks .btn.xs{width:32px;padding:0;flex:none}
 .tracks li span{flex:1;min-width:0}
 .tracks small{color:var(--tenue);font:500 11.5px var(--mono)}
 
@@ -1224,15 +1225,13 @@ select.fsel{padding:0 34px 0 14px;
 .arroba .field{padding-left:32px}
 .perfilcampos .lb small{font-size:12.5px;margin-top:-2px}
 /* canción que no se encuentra */
-.noesta{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
-.noesta-ic{width:64px;height:64px;border-radius:18px;background:color-mix(in srgb,var(--flame) 14%,transparent);color:var(--flame);display:grid;place-items:center;font:900 24px var(--display)}
+.noesta-ic{display:none}
 .noesta h3{margin:0}
-@media (max-width:640px){.noesta{grid-template-columns:1fr}}
 /* ---------- Vista minimalista de la canción ---------- */
 html[data-vista="minimal"][data-ruta="cancion"] :is(.tonosbar,.secchips,.panelx,.band .subarts,.band .areatag){display:none!important}
 html[data-vista="minimal"][data-ruta="cancion"] .ctrls .masbtn{display:inline-flex}
 html[data-vista="minimal"][data-ruta="cancion"] .ctrls:not(.abierta) .ctlmas{display:none}
-html[data-vista="minimal"][data-ruta="cancion"] .ctrls.abierta .ctlmas{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding:10px;border:1px solid var(--linea);border-radius:14px;background:var(--surface)}
+html[data-vista="minimal"][data-ruta="cancion"] .ctrls.abierta .ctlmas{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;padding:12px;border:1px solid var(--linea);border-radius:16px}
 html[data-vista="minimal"][data-ruta="cancion"] .ctrls.abierta .ctlmas .sp{display:none}
 html[data-vista="minimal"][data-ruta="cancion"] #cuerpo{margin-top:18px}
 /* tarjetas para elegir la vista en Ajustes */
@@ -2326,7 +2325,7 @@ function vCancion(p) {
     <span class="tbl">Tonos</span>
     <button class="tchip ${tono === original && !capo ? "on" : ""}" data-tono="${esc(original)}" data-capo="0">Original <small>${esc(original)}</small></button>
     ${tonosCerca.map(chipTono).join("")}
-    ${tonosLejos.length ? (st.verOtros ? tonosLejos.map(chipTono).join("") : `<button class="tchip" id="votros" style="--c:var(--tenue)">Otros ${tonosLejos.length}</button>`) : ""}
+    ${tonosLejos.length ? (st.verOtros ? tonosLejos.map(chipTono).join("") : `<button class="tchip" id="votros">Otros ${tonosLejos.length}</button>`) : ""}
     <span class="sp"></span>
     ${esMio ? `<span class="tchip on fijo">★ Es tu tono</span><button class="btn xs ghost" id="qmio" title="Quitar mi tono">Quitar</button>`
       : `<button class="btn sm" id="gmio">★ Este es mi tono · ${esc(tono)}${capo ? " c" + capo : ""}</button>`}
