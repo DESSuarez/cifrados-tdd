@@ -106,12 +106,12 @@ img.av{object-fit:cover;background:var(--surface)}
 .fotobtn:hover .av{filter:grayscale(1) contrast(1.08) brightness(.92)}
 /* Carta de presentación (como el perfil de la Bitácora) */
 .pcarta{border:1px solid var(--linea);border-radius:16px;overflow:hidden}
-.pcover{height:170px;position:relative;background-size:cover;background-repeat:no-repeat}
+.pcover{height:170px;position:relative;border-bottom:1px solid var(--linea);background-size:cover;background-repeat:no-repeat}
 .pcover.conimg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.22);pointer-events:none}
 .pcover.ajustando{cursor:grab;touch-action:none;box-shadow:inset 0 0 0 3px #fff}
 .pcover.ajustando:active{cursor:grabbing}
 .pcoveracts{position:absolute;left:16px;top:14px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
-.pcoverbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:0;background:rgba(27,28,26,.55);color:#fff;font:600 13px var(--body);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pcoverbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(27,28,26,.55);color:#fff;font:600 13px var(--body);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .pcoverbtn:hover{background:rgba(27,28,26,.8)}
 .pcoverbtn.ok{background:#fff;color:#1B1C1A}
 .pcoverhint{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:99px;background:rgba(27,28,26,.55);color:#fff;font-size:13px;font-weight:700}
