@@ -33,7 +33,7 @@
 }
 /* Noche, y lo que siempre va en Night: navegación, encabezado, paneles flotantes, modales y avisos */
 .noche,:root[data-theme="dark"],
-.side,.band,.barramovil,dialog,.temamenu,.cmdk,.acordepop,.toast,.cargapill{
+.side,.band,.barramovil,.login,dialog,.temamenu,.cmdk,.acordepop,.toast,.cargapill{
   --bg:var(--night); --fg:#FFFFFF;
   --tenue:rgba(255,255,255,.68); --linea:rgba(255,255,255,.18);
   --surface:#262725; /* blanco al 5 % sobre Night */

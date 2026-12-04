@@ -43,9 +43,9 @@ a{color:inherit}
 .sidetop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px 10px}
 .sbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg);min-width:0}
 .sbrand img{border-radius:9px;background:#1B1C1A;padding:4px;flex:none}
-.sbrand b{display:block;font-family:var(--display);font-weight:900;font-size:16px;line-height:1.1}
+.sbrand b{display:block;font:900 21px/1 var(--display);font-stretch:62%;text-transform:uppercase;letter-spacing:.01em}
 .sbrand small{display:block;font-family:var(--mono);font-size:11px;color:var(--tenue);letter-spacing:.1em;text-transform:uppercase}
-.sideclose,.hamb{display:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;place-items:center;padding:0;color:inherit}
+.sideclose,.hamb{display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--linea);background:transparent;place-items:center;padding:0;color:inherit}
 .sideclose svg,.hamb svg{width:22px;height:22px}
 .areanav{overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
 .sidesec{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--tenue);padding:16px 10px 6px}
@@ -198,21 +198,23 @@ fieldset:has([name="contenido"][value="letra"]:checked) #pdfnotlb{display:none}
 .mdesc{height:auto;padding:12px 14px;resize:vertical;line-height:1.45}
 .acct>span:not(.av){flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .acct b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acct small{font-size:11.5px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.temabtn{width:48px;height:48px;border-radius:12px;border:1px solid var(--linea);background:var(--bg);display:grid;place-items:center;padding:0}
-.temabtn svg{width:20px;height:20px}
-.mtop{display:none;align-items:center;gap:6px;margin:-8px 0 -4px -8px}
+.mtop{display:none;align-items:center;gap:12px;margin:-8px 0 0}
 @media (max-width:900px){
-  .side{position:fixed;left:0;top:0;bottom:0;width:min(296px,86vw);transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 0 48px rgba(0,0,0,.35);visibility:hidden}
-  body.menu-abierto .side{transform:none;visibility:visible}
-  .sideback{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35}
+  /* En el celular el menú ocupa toda la pantalla, en Night, con enlaces grandes que entran escalonados */
+  .side{position:fixed;inset:0;width:100%;height:auto;border-right:0;padding-inline:max(var(--m),20px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translateY(-24px);opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .4s var(--ease),visibility 0s .5s}
+  body.menu-abierto .side{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+  body.menu-abierto{overflow:hidden}
   .sideclose,.hamb{display:grid}
   .mtop{display:flex}
-  body.menu-abierto{overflow:hidden}
   .maincol{overflow-x:clip}
-  /* en el celular se desliza el menú completo (no solo la lista de en medio) y el gesto no pasa a la página de atrás */
-  .side{height:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-  .side .areanav{flex:none;overflow:visible;min-height:auto}
-  .sideback{touch-action:none}
+  .side .areanav{flex:none;overflow:visible;min-height:auto;gap:0;margin:8px 0 16px;padding:0}
+  .side .sidesec{padding:20px 0 8px}
+  .side .areanav a{padding:9px 0;border-radius:0;color:var(--fg);font:900 clamp(30px,9vw,44px)/1 var(--display);font-stretch:62%;text-transform:uppercase}
+  .side .areanav a:hover{background:none}
+  .side .areanav a[aria-current="page"]{color:var(--flame)}
+  .side .areanav a[aria-current="page"]::before,.side .areanav .ic{display:none}
+  .side .areanav .lb{white-space:normal}
+  body.menu-entra .side .areanav>*{animation:entra .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
 }
 .sidetoggle{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:transparent;color:var(--tenue);display:grid;place-items:center;padding:0}
 .sidetoggle svg{width:19px;height:19px}.sidetoggle:hover{background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)}
@@ -220,12 +222,12 @@ fieldset:has([name="contenido"][value="letra"]:checked) #pdfnotlb{display:none}
 @media (min-width:901px){
   .side{position:fixed;left:0;top:0;bottom:0;height:auto;border:1px solid transparent;border-right-color:var(--linea);transition:transform .38s var(--ease),left .38s var(--ease),top .38s var(--ease),bottom .38s var(--ease),border-radius .38s var(--ease),box-shadow .38s var(--ease)}
   .maincol{margin-left:264px;transition:margin-left .38s var(--ease)}
-  .mtop{display:flex;max-height:0;opacity:0;overflow:hidden;margin:0 0 -20px -8px;pointer-events:none;transition:max-height .38s var(--ease),opacity .25s ease,margin .38s var(--ease)}
+  .mtop{display:flex;max-height:0;opacity:0;overflow:hidden;margin:0 0 -20px;pointer-events:none;transition:max-height .38s var(--ease),opacity .25s ease,margin .38s var(--ease)}
   html[data-lateral="oculta"] .maincol{margin-left:0}
   html[data-lateral="oculta"] .side{left:10px;top:10px;bottom:10px;border-radius:18px;border-color:var(--linea);box-shadow:0 24px 64px rgba(0,0,0,.28);transform:translateX(calc(-100% - 24px))}
   html[data-lateral="oculta"].asoma .side{transform:none}
   html[data-lateral="oculta"] .sideborde{display:block;position:fixed;left:0;top:0;bottom:0;width:14px;z-index:39}
-  html[data-lateral="oculta"] .mtop{max-height:48px;opacity:1;margin:-16px 0 0 -8px;pointer-events:auto}
+  html[data-lateral="oculta"] .mtop{max-height:48px;opacity:1;margin:-16px 0 0;pointer-events:auto}
   html[data-lateral="oculta"] .hamb{display:grid}
 }
 @media (max-width:900px){.sidetoggle{display:none}}
@@ -240,15 +242,17 @@ fieldset:has([name="contenido"][value="letra"]:checked) #pdfnotlb{display:none}
 .cmdk-hint svg{width:18px;height:18px}
 .cmdk-hint:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .bandnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.bandnav .atras,.bandnav .bandsave{height:32px;box-sizing:border-box;align-self:center}
-.bandsave{display:inline-flex;align-items:center;gap:6px;padding:0 16px;border-radius:999px;border:1px solid var(--flame);background:var(--flame);color:#fff;font:600 13px var(--body);cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease)}
+.bandsave{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--flame);background:var(--flame);color:#fff;font:600 14px var(--body);cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease)}
 .bandsave:hover:not(:disabled){background:transparent;color:var(--flame)}
 .bandsave:disabled{background:transparent;border-color:var(--linea);color:var(--tenue);cursor:default}
 .atras{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--linea);background:transparent;color:var(--fg);font:600 13px var(--body);cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease)}
 .atras:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.areatag{align-self:center}
-.areatag svg{display:none}
-.titleblock{display:flex;flex-direction:column;gap:14px}
+.cab{display:grid;grid-template-columns:1.5fr 1fr;gap:20px clamp(24px,4vw,56px);align-items:end}
+.cab>:only-child{grid-column:1/-1}
+.cab-izq{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cab-der{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0;border-left:1px solid var(--linea);padding-left:24px}
+.cab-der .sub{flex-direction:column;align-items:flex-start;gap:6px}
+@media (max-width:900px){.cab{grid-template-columns:1fr}.cab-der{border-left:0;padding-left:0}.cab-der .sub{flex-direction:row;gap:6px 14px}}
 .sub{font-family:var(--mono);font-size:13px;color:var(--tenue);display:flex;gap:6px 14px;flex-wrap:wrap}
 .sub b{color:var(--fg);font-weight:500}
 .viewstat{opacity:.7;font-size:12px}
@@ -754,8 +758,8 @@ textarea.letra{font:500 15px/1.6 var(--mono);min-height:360px}
 .practica .grande{font:900 32px var(--display)}
 
 /* ---------- Login ---------- */
-.login{min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;background:var(--night)}
-.loginconoce{color:#C9D2D1;font:600 13px var(--body);text-decoration:none}.loginconoce:hover{color:#fff}
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;align-content:center;gap:18px;padding:24px;background:var(--bg);color:var(--fg)}
+.loginconoce{color:var(--tenue);font:600 13px var(--body);text-decoration:none;transition:color .25s var(--ease)}.loginconoce:hover{color:var(--fg)}
 /* ================= Página pública: inicio, planes y suscripción ================= */
 .inicio{--i-max:1120px;background:var(--bg);color:var(--fg);min-height:100vh;font-family:var(--body)}
 .inicio .i-wrap{max-width:var(--i-max);margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
@@ -1068,8 +1072,8 @@ textarea.letra{font:500 15px/1.6 var(--mono);min-height:360px}
 .i-m-item{cursor:pointer;transition:border-color .15s,background .15s}
 .i-m-item:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
 .demo-light .i-m-item:hover{border-color:rgba(0,0,0,.2);background:rgba(0,0,0,.03)}
-.login .card{width:min(420px,100%);background:var(--bg);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--linea)}
-.login h1{font-size:44px;color:var(--fg)}
+.login .card{width:min(440px,100%);border-radius:16px;padding:clamp(24px,5vw,36px);display:flex;flex-direction:column;gap:16px;border:1px solid var(--linea)}
+.login h1{font-size:clamp(44px,9vw,60px)}
 .login p{margin:0;color:var(--tenue)}
 
 /* ---------- Ajustes ---------- */
@@ -1913,7 +1917,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && rec
 // ---------- Armazón ----------
 function shell(band, main) {
   const r = ruta(), ms = misMins(), m = minActual(), nSets = m ? D.lista("cif_sets").filter(s => !s.borrada && setEnMin(s, m.id)).length : "";
-  const nav = (href, v, label, ic, cnt) => `<a href="#${href}" ${r.v === v || (v === "libreria" && r.v === "cancion" && r.p[1] !== "set") || (v === "sets" && (r.v === "set" || (r.v === "cancion" && r.p[1] === "set"))) || (v === "nueva" && r.v === "editar") ?'aria-current="page"' : ""}><span class="ic">${ic}</span><span class="lb">${label}</span><span class="cnt">${cnt ?? ""}</span></a>`;
+  let ni = 0;
+  const nav = (href, v, label, ic, cnt) => `<a href="#${href}" style="--i:${ni++}" ${r.v === v || (v === "libreria" && r.v === "cancion" && r.p[1] !== "set") || (v === "sets" && (r.v === "set" || (r.v === "cancion" && r.p[1] === "set"))) || (v === "nueva" && r.v === "editar") ?'aria-current="page"' : ""}><span class="ic">${ic}</span><span class="lb">${label}</span><span class="cnt">${cnt ?? ""}</span></a>`;
   const p = miPerfil(), nm = p ? p.nombre : (yo() && yo().email) || "";
   return `<div class="shell">
   <aside class="side" id="side">
@@ -1971,7 +1976,7 @@ function rutaPadre() {
 function irAtras() { if (vengoDeApp) history.back(); else location.hash = rutaPadre(); }
 function bandHTML({ tag = "Música", titulo, sub = "", tabs = "", extra = "", nav = "" }) {
   const atras = ruta().v !== "libreria" ? `<button class="atras" type="button" data-atras aria-label="Regresar a la pantalla anterior">← Atrás</button>` : "";
-  return `<div class="bandnav">${atras}<span class="areatag">${IC.nota} ${esc(tag)}</span>${nav}</div><div class="titleblock"><h1>${titulo}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}${extra}</div><nav class="tabs">${tabs}</nav>`;
+  return `<div class="cab"><div class="cab-izq"><div class="bandnav">${atras}<span class="areatag">${esc(tag)}</span></div><h1>${titulo}</h1></div>${sub || nav ? `<div class="cab-der">${sub ? `<div class="sub">${sub}</div>` : ""}${nav ? `<div class="cab-acc">${nav}</div>` : ""}</div>` : ""}</div>${extra}<nav class="tabs">${tabs}</nav>`;
 }
 function tabsHTML(lista, actual, attr = "data-tab") {
   return lista.map(([k, l, n]) => `<button class="tab" ${attr}="${k}" aria-selected="${k === actual}">${esc(l)}${n !== undefined ? `<span class="count">${n}</span>` : ""}</button>`).join("");
@@ -2016,13 +2021,13 @@ function render() {
 }
 
 // ---------- Menú, tema, sincronización ----------
-function cerrarMenu() { document.body.classList.remove("menu-abierto"); $$(".sideback").forEach(x => x.remove()); }
+function cerrarMenu() { document.body.classList.remove("menu-abierto", "menu-entra"); }
 function enlazarShell() {
   setTimeout(normalizarLogos, 1500);
   $$("[data-atras]").forEach(b => (b.onclick = irAtras));
   $("#abrirMenu").onclick = () => {
     if (matchMedia("(min-width:901px)").matches) { document.documentElement.classList.toggle("asoma"); return; }
-    document.body.classList.add("menu-abierto"); const b = document.createElement("div"); b.className = "sideback"; b.onclick = cerrarMenu; document.body.appendChild(b);
+    document.body.classList.add("menu-abierto", "menu-entra"); setTimeout(() => document.body.classList.remove("menu-entra"), 1200); // la entrada escalonada solo al abrir, no si la pantalla se repinta
   };
   const bm = $("#barraMenu"); if (bm) bm.onclick = () => $("#abrirMenu").onclick();
   $("#cerrarMenu").onclick = cerrarMenu;
