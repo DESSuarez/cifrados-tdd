@@ -166,19 +166,22 @@ fieldset:has([name="contenido"][value="letra"]:checked) #pdfnotlb{display:none}
 .pdfchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;max-height:180px;overflow:auto;margin:6px 0 10px}
 .pdfchk label{display:flex;gap:6px;align-items:center;font-size:13.5px}
 /* Perfil del ministerio: muestra del PDF */
-.pdfmuestra{border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:#fff;color:#1B1C1A;max-width:560px}
-.pmband{background:var(--o);border-bottom:4px solid var(--p);padding:16px 18px;display:flex;gap:12px;align-items:center}
+/* Muestra del PDF: imita lo que dibuja pdf.js con los colores de la marca */
+.pdfmuestra{border:1px solid var(--linea);border-radius:16px;overflow:hidden;background:#fff;color:#1B1C1A;max-width:560px}
+.pmband{background:var(--o);padding:18px 20px;display:flex;gap:12px;align-items:center}
 .pmband img{width:38px;height:38px;object-fit:contain;border-radius:50%;flex:none}
 .recorte{display:grid;place-items:center}
 .recorte canvas{width:240px;height:240px;border-radius:14px;touch-action:none;cursor:grab;background:repeating-conic-gradient(#C9D2D1 0 25%,#fff 0 50%) 0 0/16px 16px}
 .recorte canvas.mov{cursor:grabbing}
 .mctl input[type=range]{flex:1;min-width:0;accent-color:var(--flame)}
-.pmdots{display:flex;gap:4px}.pmdots i{width:8px;height:8px;border-radius:50%;background:var(--p)}.pmdots i:nth-child(2){background:var(--s)}.pmdots i:nth-child(3){background:#8a9493}
-.pmband small{display:block;font:500 10px var(--mono);letter-spacing:.08em;color:#C9D2D1}
-.pmband b{display:block;font:800 20px var(--body);color:#fff}
-.pmband em{font-style:normal;font-size:12px;color:var(--s)}
-.pmcuerpo{padding:14px 18px;display:grid;gap:6px}
-.pmsec{display:block;background:#457A7F;color:#fff;font:800 10px var(--body);letter-spacing:.06em;padding:4px 8px;border-radius:5px}
+.pmband small{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.14em;color:var(--p)}
+.pmband small::before{content:"";flex:none;width:18px;height:2px;background:currentColor}
+.pmband b{display:block;margin:6px 0 4px;font:900 26px/1 var(--display);font-stretch:62%;text-transform:uppercase;color:#fff}
+.pmband em{font:400 11px var(--mono);font-style:normal;color:var(--s)}
+.pmcuerpo{padding:16px 20px;display:grid;gap:6px}
+.pmsec{display:flex;align-items:center;gap:8px;font:700 10px var(--body);letter-spacing:.08em}
+.pmsec::before{content:"";flex:none;width:3px;height:11px;background:var(--sc,#457A7F)}
+.pmsec::after{content:"";flex:1;height:1px;background:rgba(27,28,26,.16)}
 .pmlin{display:flex;font-size:14px}.pmlin span{display:inline-flex;flex-direction:column;white-space:pre}.pmlin i{font-style:normal;font-weight:800;color:var(--p);font-size:12.5px;min-height:1.1em}
 .marcagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .mcampo{display:flex;flex-direction:column;min-width:0}
@@ -3813,7 +3816,7 @@ function vSenas() {
 }
 
 // ================= PDF: marca, exportar =================
-const MARCA_TDD = { nombre: "Tiempo de Dios", etiqueta: "CifraDios", oscuro: "#1B1C1A", primario: "#FF3D1A", secundario: "#98D5E0" };
+const MARCA_TDD = { nombre: "Tiempo de Dios", etiqueta: "CifraDios", oscuro: "#1B1C1A", primario: "#FF3D1A", secundario: "#B6B6B5" }; // secundario = texto tenue sobre Night
 let logoTDD;
 async function logoPorDefecto() {
   if (logoTDD !== undefined) return logoTDD;
@@ -3957,8 +3960,8 @@ function vMinisterio(id) {
     main: `
       <section class="caja"><h3>Así se ven sus PDF</h3>
         <div class="pdfmuestra" style="--o:${esc(e.color_oscuro)};--p:${esc(e.color_primario)};--s:${esc(e.color_secundario)}">
-          <div class="pmband">${e.logo ? `<img src="${esc(e.logo)}" alt="" style="width:${Math.round(38 * e.tam / 100)}px;height:${Math.round(38 * e.tam / 100)}px">` : `<span class="pmdots"><i></i><i></i><i></i></span>`}<div><small>${esc(m.nombre.toUpperCase())} · CIFRADOS</small><b>Aquí Estoy</b><em>Hillsong United · Tono A · 142 bpm</em></div></div>
-          <div class="pmcuerpo"><span class="pmsec">VERSO 1</span><div class="pmlin"><span><i>A</i>Tú eres el </span><span><i>D</i>principio</span></div><span class="pmsec" style="background:var(--p)">CORO</span><div class="pmlin"><span><i>F#m</i>Aquí es</span><span><i>E</i>toy</span></div></div>
+          <div class="pmband">${e.logo ? `<img src="${esc(e.logo)}" alt="" style="width:${Math.round(38 * e.tam / 100)}px;height:${Math.round(38 * e.tam / 100)}px">` : ""}<div><small>${esc(m.nombre.toUpperCase())} · CIFRADOS</small><b>Aquí Estoy</b><em>Hillsong United · Tono A · 142 bpm</em></div></div>
+          <div class="pmcuerpo"><span class="pmsec">VERSO 1</span><div class="pmlin"><span><i>A</i>Tú eres el </span><span><i>D</i>principio</span></div><span class="pmsec" style="--sc:var(--p)">CORO</span><div class="pmlin"><span><i>F#m</i>Aquí es</span><span><i>E</i>toy</span></div></div>
         </div>
         <div class="row" style="margin-top:12px"><button class="btn sm ghost" id="mprueba">⎙ Descargar PDF de prueba</button></div></section>
       ${puede ? `<form class="caja" id="fmarca"><h3>Perfil y marca</h3>

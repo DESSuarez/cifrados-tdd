@@ -1,7 +1,8 @@
-/* PDF de cifrados con el formato de Tiempo de Dios (mismo estilo que el reporte de la Bitácora):
-   banda oscura arriba con puntos de color, etiqueta pequeña, título y subtítulo; secciones con barra redondeada de color;
-   pie con «Generado el …» y número de página. Acordes exactamente sobre su sílaba, en 1 o 2 columnas.
-   Usa jsPDF 2.5.1 (se carga al exportar) y el motor CIF.  window.PDF.exportar(opciones) */
+/* PDF de cifrados con la línea visual de Tiempo de Dios: encabezado oscuro con eyebrow (raya y rótulo en mono), título condensado
+   en mayúsculas y datos en mono; secciones con una marca de color, su nombre y una línea fina (sin barras rellenas, para gastar
+   poca tinta); pie en mono con «Generado el …» y número de página. La hoja es blanca: es para imprimir.
+   Acordes exactamente sobre su sílaba, en 1 o 2 columnas. El color de la banda, el principal y el secundario son los de la marca
+   de cada ministerio. Usa jsPDF 2.5.1 (se carga al exportar) y el motor CIF.  window.PDF.exportar(opciones) */
 (function () {
   "use strict";
   let jsP = null;
@@ -17,7 +18,7 @@
   const san = s => String(s == null ? "" : s).replace(/♯/g, "#").replace(/♭/g, "b").replace(/∞/g, "inf").replace(/→/g, "->")
     .replace(/[^\u0000-ÿ]/g, ch => (EXTRA.includes(ch) ? ch : ""));
   // color por tipo de sección (mismos tonos que la app)
-  const COLOR_SEC = { "--flame": "#FF3D1A", "--sol": "#E0A22E", "--sea": "#457A7F", "--lav": "#7E5BD0", "--baby-ink": "#2B7B8A", "--rosa": "#D9558E", "--muted": "#5E6766" };
+  const COLOR_SEC = { "--flame": "#FF3D1A", "--sol": "#E0A22E", "--sea": "#457A7F", "--lav": "#7E5BD0", "--baby-ink": "#2B7B8A", "--rosa": "#D9558E", "--tenue": "#6D6E6C" };
 
   /** opciones: {canciones:[{c, tono, capo, orden, nota, momento}], titulo, subtitulo, marca:{nombre, etiqueta, oscuro, primario, secundario, logo},
                  cols:1|2, portada:bool, indice:bool, notacion:"americano"|"latino"|"nashville", soloLetra:bool, archivo} */
@@ -27,8 +28,8 @@
     const doc = new jsPDF({ unit: "pt", format: "letter", compress: true });
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
     const M = 50, PIE = 34, GUT = 26;
-    const mk = Object.assign({ nombre: "Tiempo de Dios", etiqueta: "CifraDios", oscuro: "#1B1C1A", primario: "#FF3D1A", secundario: "#98D5E0", logo: null }, op.marca || {});
-    const C_OSC = hex(mk.oscuro), C_PRI = hex(mk.primario), C_SEC = hex(mk.secundario), C_TXT = [27, 28, 26], C_MUT = [110, 118, 117];
+    const mk = Object.assign({ nombre: "Tiempo de Dios", etiqueta: "CifraDios", oscuro: "#1B1C1A", primario: "#FF3D1A", secundario: "#B6B6B5", logo: null }, op.marca || {});
+    const C_OSC = hex(mk.oscuro), C_PRI = hex(mk.primario), C_SEC = hex(mk.secundario), C_TXT = [27, 28, 26], C_MUT = [109, 110, 108], C_LIN = [218, 218, 217], BLANCO = [255, 255, 255];
     const cols = op.cols === 2 ? 2 : 1;
     const colW = (W - 2 * M - (cols - 1) * GUT) / cols;
     const T = cols === 2 ? 9.6 : 11.5;           // tamaño de letra
@@ -46,28 +47,36 @@
 
     const fuente = (estilo, tam, color) => { doc.setFont("helvetica", estilo); doc.setFontSize(tam); doc.setTextColor(...(color || C_TXT)); };
     const ancho = (s, estilo, tam) => { doc.setFont("helvetica", estilo); doc.setFontSize(tam); return doc.getTextWidth(san(s)); };
+    const mono = (tam, color, negrita) => { doc.setFont("courier", negrita ? "bold" : "normal"); doc.setFontSize(tam); doc.setTextColor(...(color || C_MUT)); };
+    // Títulos condensados: las fuentes estándar del PDF no traen Archivo, así que van en Helvetica Bold, en mayúsculas y estrechada
+    const COND = 0.74;
+    // El estrechado (Tz) y el espaciado (Tc) son estado del PDF y se quedan puestos: hay que regresarlos después de cada uso,
+    // o la letra y los acordes que siguen salen deformados
+    const normal = () => doc.internal.write("100 Tz 0 Tc");
+    const renglonesCond = (s, tam, w, max) => { doc.setFont("helvetica", "bold"); doc.setFontSize(tam); return doc.splitTextToSize(san(s).toUpperCase(), w / COND).slice(0, max); };
+    const textoCond = (ls, x, y, tam, color, salto) => { fuente("bold", tam, color); doc.text(ls, x, y, { horizontalScale: COND, lineHeightFactor: (salto || tam) / tam }); normal(); };
+    // Eyebrow: raya y rótulo en mono, del color principal
+    function eyebrow(s, x, y, color) { doc.setFillColor(...color); doc.rect(x, y - 3.3, 22, 1.5, "F"); mono(8, color, true); doc.text(san(s).toUpperCase(), x + 30, y, { charSpace: 1.1 }); normal(); }
 
-    // ---------- banda de encabezado (como el reporte de la Bitácora) ----------
-    function puntos(x, y) { [C_PRI, C_SEC, mezcla(C_OSC, [255, 255, 255], 0.45)].forEach((c, i) => { doc.setFillColor(...c); doc.circle(x + i * 13, y, 4.2, "F"); }); }
+    // ---------- banda de encabezado: eyebrow, título condensado y datos en mono ----------
     function banda(etiqueta, titulo, subtitulo, alto) {
+      const tam = titulo.length > 30 ? 24 : 30, salto = tam * 0.96;
+      const tl = renglonesCond(titulo, tam, W - 2 * M, 2);
+      mono(9); const sl = subtitulo ? doc.splitTextToSize(san(subtitulo), W - 2 * M).slice(0, 2) : [];
+      const yT = 80, finT = yT + (tl.length - 1) * salto, ySub = finT + 18;
+      alto = Math.max(alto, (sl.length ? ySub + (sl.length - 1) * 11 : finT) + 18); // la banda crece si el título o los datos ocupan dos renglones
       doc.setFillColor(...C_OSC); doc.rect(0, 0, W, alto, "F");
       let x = M;
       if (logoOk) { const t = Math.round(30 * kLogo); try { dibujaLogo(M, 33 - t / 2, t); x = M + t + 10; } catch (e) { logoOk = null; } }
-      if (!logoOk) puntos(M + 4, 33);
-      fuente("normal", 8.5, [201, 210, 209]); doc.text(san(etiqueta).toUpperCase(), logoOk ? x : M + 44, 36.5);
-      fuente("bold", titulo.length > 34 ? 19 : 23, [255, 255, 255]);
-      const tl = doc.splitTextToSize(san(titulo), W - 2 * M);
-      doc.text(tl.slice(0, 2), M, 72);
-      const yy = 72 + (Math.min(tl.length, 2) - 1) * 24;
-      if (subtitulo) { fuente("normal", 10.5, C_SEC); doc.text(doc.splitTextToSize(san(subtitulo), W - 2 * M).slice(0, 2), M, yy + 19); }
-      doc.setFillColor(...C_PRI); doc.rect(0, alto - 4, W, 4, "F");
+      eyebrow(etiqueta, logoOk ? x : M, 36, C_PRI);
+      textoCond(tl, M, yT, tam, BLANCO, salto);
+      if (sl.length) { mono(9, C_SEC); doc.text(sl, M, ySub, { lineHeightFactor: 11 / 9 }); }
       return alto;
     }
     function bandaChica(titulo) {
       doc.setFillColor(...C_OSC); doc.rect(0, 0, W, 34, "F");
-      doc.setFillColor(...C_PRI); doc.rect(0, 31, W, 3, "F");
-      fuente("bold", 10, [255, 255, 255]); doc.text(san(titulo), M, 21);
-      fuente("normal", 8, [201, 210, 209]); doc.text(san(mk.nombre).toUpperCase() + " · " + san(mk.etiqueta).toUpperCase(), W - M, 21, { align: "right" });
+      textoCond([san(titulo).toUpperCase()], M, 22, 12, BLANCO);
+      mono(7.5, [182, 182, 181]); doc.text(san(mk.nombre).toUpperCase() + " · " + san(mk.etiqueta).toUpperCase(), W - M, 21.5, { align: "right" });
       return 34;
     }
 
@@ -121,18 +130,20 @@
       return grupos;
     }
     const altoGrupo = gr => (gr.nombre ? 22 : 0) + gr.filas.reduce((a, f) => a + f.alto, 0) + 8;
+    // Sección: marca de color, nombre y una línea fina hasta el borde (o hasta quien canta, en modo Voces)
     function dibujarEncabezadoSec(nombre, x, y, w, voz) {
-      const col = hex(COLOR_SEC[CIF.colorSeccion(nombre)] || "#5E6766");
-      doc.setFillColor(...col); doc.roundedRect(x, y, w, 17, 4, 4, "F");
-      fuente("bold", 9, [255, 255, 255]); doc.text(san(nombre).toUpperCase(), x + 8, y + 11.8);
-      // modo Voces: quién canta la parte, a la derecha de la barra
+      const col = hex(COLOR_SEC[CIF.colorSeccion(nombre)] || "#6D6E6C"), tx = san(nombre).toUpperCase(), ESP = 0.6;
+      doc.setFillColor(...col); doc.rect(x, y + 3, 3, 11, "F");
+      fuente("bold", 8.5, C_TXT); doc.text(tx, x + 9, y + 11.6, { charSpace: ESP }); normal();
+      const ini = x + 9 + ancho(tx, "bold", 8.5) + tx.length * ESP + 8;
+      let fin = x + w;
       if (voz) {
-        const libre = w - 16 - ancho(san(nombre).toUpperCase(), "bold", 9) - 12;
         let txt = san("Voz: " + voz);
-        fuente("bold", 8.5, [255, 255, 255]);
-        while (txt.length > 4 && doc.getTextWidth(txt) > libre) txt = txt.slice(0, -4).trimEnd() + "...";
-        if (libre > 30) doc.text(san(txt), x + w - 8, y + 11.8, { align: "right" });
+        mono(7.5, C_MUT);
+        while (txt.length > 4 && doc.getTextWidth(txt) > fin - ini - 30) txt = txt.slice(0, -4).trimEnd() + "...";
+        if (fin - ini > 60) { doc.text(txt, fin, y + 11.4, { align: "right" }); fin -= doc.getTextWidth(txt) + 8; }
       }
+      if (fin > ini) { doc.setDrawColor(...C_LIN); doc.setLineWidth(0.5); doc.line(ini, y + 8.5, fin, y + 8.5); }
       return 22;
     }
 
@@ -144,20 +155,17 @@
     let paginasIndice = 0;
     if (op.portada) {
       nuevaPagina();
-      // título grande (68 pt, hasta 3 renglones); la banda crece si hace falta
-      const tp = Math.round(74 * kLogo), yp = logoOk ? 70 + tp + 28 : 128;
-      fuente("bold", 68, [255, 255, 255]);
-      const tl = doc.splitTextToSize(san(op.titulo || "Cancionero"), W - 2 * M).slice(0, 3);
-      const yT = yp + 70, finT = yT + (tl.length - 1) * 70;
-      fuente("normal", 13, C_SEC);
-      const sl = op.subtitulo ? doc.splitTextToSize(san(op.subtitulo), W - 2 * M).slice(0, 2) : [];
-      const ySub = finT + 38, altoP = Math.max(H * 0.46, (sl.length ? ySub + (sl.length - 1) * 17 : finT) + 40);
+      // título muy grande y condensado (hasta 3 renglones); el bloque oscuro crece si hace falta
+      const tp = Math.round(74 * kLogo), yp = logoOk ? 70 + tp + 34 : 110, TAM = 84, SALTO = 78;
+      const tl = renglonesCond(op.titulo || "Cancionero", TAM, W - 2 * M, 3);
+      const yT = yp + 86, finT = yT + (tl.length - 1) * SALTO;
+      mono(12); const sl = op.subtitulo ? doc.splitTextToSize(san(op.subtitulo), W - 2 * M).slice(0, 2) : [];
+      const ySub = finT + 34, altoP = Math.max(H * 0.5, (sl.length ? ySub + (sl.length - 1) * 16 : finT) + 48);
       doc.setFillColor(...C_OSC); doc.rect(0, 0, W, altoP, "F");
-      doc.setFillColor(...C_PRI); doc.rect(0, altoP, W, 7, "F");
-      if (logoOk) { try { dibujaLogo(M, 70, tp); } catch (e) { /* sin logo */ } } else puntos(M + 6, 96);
-      fuente("normal", 10, [201, 210, 209]); doc.text(san(mk.nombre).toUpperCase() + " · " + san(mk.etiqueta).toUpperCase(), M, yp);
-      fuente("bold", 68, [255, 255, 255]); doc.text(tl, M, yT, { lineHeightFactor: 70 / 68 });
-      if (sl.length) { fuente("normal", 13, C_SEC); doc.text(sl, M, ySub); }
+      if (logoOk) { try { dibujaLogo(M, 70, tp); } catch (e) { /* sin logo */ } }
+      eyebrow(mk.nombre + " · " + mk.etiqueta, M, yp, C_PRI);
+      textoCond(tl, M, yT, TAM, BLANCO, SALTO);
+      if (sl.length) { mono(12, C_SEC); doc.text(sl, M, ySub, { lineHeightFactor: 16 / 12 }); }
       if (op.indice) { paginasIndice = Math.max(1, Math.ceil(op.canciones.length / 18)); for (let i = 0; i < paginasIndice; i++) doc.addPage(); }
     }
     const top0 = M - 10;
@@ -191,15 +199,16 @@
     // índice (después de saber en qué página empieza cada una)
     if (op.portada && op.indice && paginasIndice) {
       let p = 2, y = 0, n = 0;
-      const cab = () => { doc.setPage(p); y = bandaChica("Índice") + 34; fuente("bold", 18, C_TXT); doc.text("Índice", M, y); y += 22; };
+      const cab = () => { doc.setPage(p); y = bandaChica("Índice") + 56; textoCond(["ÍNDICE"], M, y, 30, C_TXT); y += 34; };
       cab();
       indice.forEach((e, i) => {
         if (n >= 18) { p++; n = 0; cab(); }
-        fuente("bold", 11, C_TXT); doc.text(`${i + 1}. ${san(e.titulo)}`.slice(0, 70), M, y);
-        fuente("normal", 9, C_MUT); doc.text(san([e.autor, e.extra].filter(Boolean).join(" · ")).slice(0, 80), M + 16, y + 12);
-        fuente("bold", 11, C_PRI); doc.text(String(e.pagina), W - M, y, { align: "right" });
+        mono(8.5, C_MUT); doc.text(String(i + 1).padStart(2, "0"), M, y);
+        fuente("bold", 11, C_TXT); doc.text(san(e.titulo).slice(0, 66), M + 24, y);
+        mono(8, C_MUT); doc.text(san([e.autor, e.extra].filter(Boolean).join(" · ")).slice(0, 80), M + 24, y + 12);
+        mono(10, C_PRI, true); doc.text(String(e.pagina), W - M, y, { align: "right" });
         doc.link(M, y - 12, W - 2 * M, 32, { pageNumber: e.pagina }); // tocar el renglón lleva a la canción
-        doc.setDrawColor(221, 229, 229); doc.line(M, y + 21, W - M, y + 21);
+        doc.setDrawColor(...C_LIN); doc.setLineWidth(0.5); doc.line(M, y + 21, W - M, y + 21);
         y += 34; n++;
       });
     }
@@ -207,7 +216,7 @@
     const total = doc.internal.getNumberOfPages();
     const hoy = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
     for (let i = 1; i <= total; i++) {
-      doc.setPage(i); fuente("normal", 8.5, [150, 158, 157]);
+      doc.setPage(i); mono(7.5, [150, 150, 149]);
       doc.text(san(`Generado el ${hoy} · ${mk.nombre} · CifraDios`), M, H - 24);
       doc.text(`${i} / ${total}`, W - M, H - 24, { align: "right" });
     }

@@ -367,7 +367,7 @@
     const pre = /pre/i.test(n) && /coro/i.test(n);
     if (pre) return "--sol";
     for (const [re, c] of COLORES_SEC) if (re.test(n)) return c;
-    return "--muted";
+    return "--tenue";
   }
   /** Lista de secciones en orden de aparición. */
   function secciones(texto) {
