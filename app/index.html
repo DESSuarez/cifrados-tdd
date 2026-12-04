@@ -1328,20 +1328,18 @@ html[data-vista="minimal"][data-ruta="cancion"] #cuerpo{margin-top:18px}
 /* Entrada del contenido: solo la primera vez que se pinta una pantalla, no en cada actualización de datos */
 main.estrena:not(.ent-izq):not(.ent-der) .wrap>*{animation:entra .5s var(--ease) both}
 main.estrena .wrap>:nth-child(2){animation-delay:60ms}main.estrena .wrap>:nth-child(3){animation-delay:120ms}main.estrena .wrap>:nth-child(4){animation-delay:180ms}main.estrena .wrap>:nth-child(n+5){animation-delay:240ms}
-/* Splash */
-#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s ease}
+/* Splash: logo Flame plano sobre Night; dura al menos 1 s (ver el arranque) */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--night,#1B1C1A);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s var(--ease)}
 #splash.fuera{opacity:0;pointer-events:none}
-#splash svg{width:180px;height:180px;filter:drop-shadow(0 0 40px rgba(255,61,26,.35)) drop-shadow(0 0 90px rgba(255,61,26,.12));animation:splashIn .5s ease-out both,splashGlow 2s .6s ease-in-out infinite}
-#splash .sp-pie{position:absolute;bottom:max(env(safe-area-inset-bottom,20px),36px);display:flex;flex-direction:column;align-items:center;gap:6px;animation:splashIn .6s .2s ease-out both}
-#splash .sp-pie small{font:500 12px var(--body);color:rgba(255,255,255,.35);letter-spacing:.04em}
-#splash .sp-pie b{font:800 18px var(--display);background:linear-gradient(135deg,#FF3D1A,#F2B33D);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.01em}
-@keyframes splashIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes splashGlow{0%,100%{filter:drop-shadow(0 0 40px rgba(255,61,26,.35)) drop-shadow(0 0 90px rgba(255,61,26,.12))}50%{filter:drop-shadow(0 0 50px rgba(255,61,26,.5)) drop-shadow(0 0 110px rgba(255,61,26,.18))}}
+#splash svg{width:180px;height:180px;animation:entra .6s var(--ease) both}
+#splash .sp-pie{position:absolute;bottom:max(env(safe-area-inset-bottom,20px),36px);display:flex;flex-direction:column;align-items:center;gap:8px;animation:entra .6s .15s var(--ease) both}
+#splash .sp-pie small{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+#splash .sp-pie b{font:900 26px/1 var(--display);font-stretch:62%;text-transform:uppercase;color:#fff}
 </style>
 </head>
 <body data-area="musica">
 <div id="splash">
-  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sg" x1="0" y1="0" x2=".8" y2="1"><stop offset="0%" stop-color="#FF5733"/><stop offset="45%" stop-color="#FF3D1A"/><stop offset="100%" stop-color="#F2B33D"/></linearGradient></defs><rect width="512" height="512" fill="none"/><g fill="none" stroke="url(#sg)" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="300" cy="84" rx="54" ry="30" stroke-width="26" transform="rotate(-8 300 84)"/><path d="M196 196C198 260 200 320 202 372" stroke-width="30"/><path d="M356 168C357 230 358 290 360 344" stroke-width="30"/><path d="M190 200C250 186 300 174 362 160" stroke-width="44"/></g><g fill="url(#sg)"><ellipse cx="160" cy="384" rx="56" ry="40" transform="rotate(-22 160 384)"/><ellipse cx="320" cy="356" rx="56" ry="40" transform="rotate(-22 320 356)"/></g></svg>
+  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" fill="none"/><g fill="none" stroke="#FF3D1A" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="300" cy="84" rx="54" ry="30" stroke-width="26" transform="rotate(-8 300 84)"/><path d="M196 196C198 260 200 320 202 372" stroke-width="30"/><path d="M356 168C357 230 358 290 360 344" stroke-width="30"/><path d="M190 200C250 186 300 174 362 160" stroke-width="44"/></g><g fill="#FF3D1A"><ellipse cx="160" cy="384" rx="56" ry="40" transform="rotate(-22 160 384)"/><ellipse cx="320" cy="356" rx="56" ry="40" transform="rotate(-22 320 356)"/></g></svg>
   <div class="sp-pie"><small>de</small><b>CifraDios</b></div>
 </div>
 <div id="app"></div>
